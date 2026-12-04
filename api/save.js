@@ -15,6 +15,7 @@ const TABLES = {
         no: Math.trunc(num(r.no)), nama: str(r.nama, 200).trim(), harga: num(r.harga), qty: num(r.qty),
         tanggal: date(r.tanggal), ket: str(r.ket, 500), bon: paths(r.bon), tf: paths(r.tf),
       };
+      if (r.satuan !== undefined) o.satuan = str(r.satuan, 20).trim();
       if (uuid(r.id)) o.id = r.id;
       if (!o.nama) throw Object.assign(new Error('Nama barang wajib diisi'), { status: 400 });
       return o;
@@ -42,6 +43,17 @@ const TABLES = {
   },
 };
 
+// If the "satuan" column has not been added yet, retry without it.
+async function sbWrite(path, init) {
+  try { return await sb(path, init); }
+  catch (e) {
+    if (!/satuan/i.test(e.message) || typeof init.body !== 'string') throw e;
+    const strip = (o) => { const c = { ...o }; delete c.satuan; return c; };
+    const b = JSON.parse(init.body);
+    return sb(path, { ...init, body: JSON.stringify(Array.isArray(b) ? b.map(strip) : strip(b)) });
+  }
+}
+
 export default async function handler(req, res) {
   if (!requirePost(req, res)) return;
   if (!checkPin(req, res)) return;
@@ -68,7 +80,7 @@ export default async function handler(req, res) {
     if (op === 'insert' && table === 'bahan') {
       const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 100).map((r) => { const c = T.clean(r); delete c.id; return c; });
       if (!rows.length) return res.status(400).json({ error: 'Tidak ada item' });
-      await sb('/rest/v1/bahan', {
+      await sbWrite('/rest/v1/bahan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify(rows),
@@ -78,7 +90,7 @@ export default async function handler(req, res) {
 
     if (op === 'upsert') {
       const row = T.clean(body.row || {});
-      const r = await sb(`/rest/v1/${table}?on_conflict=${T.pk}`, {
+      const r = await sbWrite(`/rest/v1/${table}?on_conflict=${T.pk}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
         body: JSON.stringify(row),

@@ -70,3 +70,6 @@ grant all on public.bahan, public.upah, public.config to service_role;
 
 -- Tanda "sudah dicek" per barang
 alter table public.bahan add column if not exists cek boolean not null default false;
+
+-- Satuan barang (pak, unit, pcs, paket, m', m2, ls, rit)
+alter table public.bahan add column if not exists satuan text not null default '';

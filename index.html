@@ -78,7 +78,7 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .th img,.th .pf{width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--soft)}
 .th .pf{display:grid;place-items:center;font-size:11px}
 .chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.as{color:var(--brick);font-weight:700;margin-left:1px}.asr td:nth-child(n+7):nth-child(-n+11){font-style:italic;color:var(--mut)}
+.as{color:var(--brick);font-weight:700;margin-left:1px}.asr td:nth-child(n+8):nth-child(-n+12){font-style:italic;color:var(--mut)}
 .note{display:grid;gap:4px;font-size:14px;margin:-6px 0 14px}.note:empty{display:none}
 .ml{display:none}.fab{display:none}
 .dt{max-height:calc(100vh - 90px);overflow:auto;border:1px solid var(--line);background:var(--panel)}
@@ -134,14 +134,15 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
  #printArea .up{color:#c8371e}#printArea .dn{color:#1d7a46}
 }
 .mis{display:grid;gap:8px}
-.mi{display:grid;grid-template-columns:28px minmax(0,2.4fr) minmax(0,1.2fr) 80px minmax(0,1fr) 40px;gap:10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.mi{display:grid;grid-template-columns:28px minmax(0,2.4fr) 80px 100px minmax(0,1.3fr) minmax(0,1fr) 40px;gap:10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .mi label{display:grid;gap:3px;font-size:13px;font-weight:600}.mi label span,.mi .mt span{font-size:12px;color:var(--mut);font-weight:600}
 .mi .mn{align-self:center;font-weight:700;color:var(--mut);text-align:center}
 .mi .mt{display:grid;gap:3px;text-align:right;padding-bottom:10px}.mi .mt b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mi .mx{width:40px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.mi .mx:disabled{opacity:.35;cursor:default}
-@media(max-width:700px){.mi{grid-template-columns:minmax(0,1fr) 80px;gap:8px}.mi .mn{display:none}.mi .mnm{grid-column:1/-1}.mi .mq{grid-column:2}.mi .mt{grid-column:1;text-align:left;padding:0}.mi .mx{grid-column:2;justify-self:end;height:36px}}
+@media(max-width:700px){.mi{grid-template-columns:72px 96px minmax(0,1fr);gap:8px}.mi .mn{display:none}.mi .mnm{grid-column:1/-1}.mi .mt{grid-column:1/3;text-align:left;padding:0}.mi .mx{grid-column:3;justify-self:end;height:36px}}
+.g5{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}@media(max-width:700px){.g5{grid-template-columns:1fr 1fr}.g5 .gn{grid-column:1/-1}}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
-.dt .acts .btn.sm{min-height:32px;padding:0 8px;font-size:13px}.dt td,.dt th{padding-left:7px;padding-right:7px}#tabB td:nth-child(3){min-width:150px}
+.dt .acts .btn.sm{min-height:32px;padding:0 8px;font-size:13px}.dt td,.dt th{padding-left:6px;padding-right:6px}#tabB td:nth-child(3){min-width:140px}#tabB th{white-space:normal}
 th.ck,td.ck{width:44px;text-align:center;padding-left:6px;padding-right:0}
 .cb{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid var(--line);border-radius:6px;background:var(--panel);color:#fff;font-weight:800;font-size:16px;line-height:1;cursor:pointer;padding:0;vertical-align:middle}
 span.cb{cursor:default}.cb.on{background:#1d9a52;border-color:#1d9a52}button.cb:hover{border-color:#1d9a52}
@@ -294,31 +295,32 @@ function drawB(){
   let rows=all.filter(r=>(!q||String(r.nama).toLowerCase().includes(q))&&(!f||(f==='x'?!r.eff:String(mingguKe(r.eff))===f))&&(!c||String(+!!r.cek)===c));
   const nAs=all.filter(r=>r.asumsi).length,nX=all.filter(r=>!r.eff).length,nC=all.filter(r=>r.cek).length;
   $('#noteB').innerHTML=`<div class="ckn"><span class="ckd"></span><b>${nC}</b> dari ${all.length} barang sudah dicek${ro?'':' · ketuk kotak di kiri untuk menandai'}</div>`+(nAs?`<div>Tanggal bertanda <span class="as">*</span> pada ${nAs} barang adalah <b>asumsi</b>, diambil dari barang bertanggal sebelumnya sesuai urutan input. Tekan <b>Ubah</b> untuk mengisi tanggal aslinya.</div>`:'')+(nX?`<div class="warn">⚠ ${nX} barang belum bisa ditentukan minggunya karena tidak ada barang bertanggal di atasnya. Isi tanggalnya lewat tombol Ubah.</div>`:'');
-  const head=`<thead><tr><th class="ck" title="Sudah dicek">Cek</th><th>No</th><th>Nama barang</th><th class="num">Harga satuan</th><th class="num">Qty</th><th class="num">Total harga</th><th>Minggu ke</th><th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Foto bon</th><th>Bukti transfer</th><th></th></tr></thead>`;
-  if(!rows.length){const m=`<div class="empty">${gotB?(B.length?'Tidak ada yang cocok dengan pencarian.':'Belum ada belanja. Tekan “+”.'):'Memuat…'}</div>`;$('#tabB').innerHTML=head+`<tbody><tr><td colspan="14">${m}</td></tr></tbody>`;$('#listB').innerHTML=m;return}
+  const head=`<thead><tr><th class="ck" title="Sudah dicek">Cek</th><th>No</th><th>Nama barang</th><th class="num">Qty</th><th>Satuan</th><th class="num">Harga satuan</th><th class="num">Total harga</th><th>Minggu ke</th><th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Foto bon</th><th>Bukti transfer</th><th></th></tr></thead>`;
+  if(!rows.length){const m=`<div class="empty">${gotB?(B.length?'Tidak ada yang cocok dengan pencarian.':'Belum ada belanja. Tekan “+”.'):'Memuat…'}</div>`;$('#tabB').innerHTML=head+`<tbody><tr><td colspan="15">${m}</td></tr></tbody>`;$('#listB').innerHTML=m;return}
   let body='';
   const gm=new Map();for(const r of rows){const k=r.eff?mingguKe(r.eff):'x';if(!gm.has(k))gm.set(k,[]);gm.get(k).push(r)}const runs=[...gm].sort((a,b)=>a[0]==='x'?1:b[0]==='x'?-1:a[0]-b[0]).map(([k,g])=>({k,g}));
   for(const {k,g} of runs){
-    body+=`<tr class="wk"><td colspan="5">${k==='x'?'<span class="warn">⚠ Minggu belum diketahui — isi tanggal</span>':'Minggu ke-'+k} · ${g.length} item</td><td class="num">${rp(g.reduce((a,r)=>a+totB(r),0))}</td><td colspan="8"></td></tr>`;
+    body+=`<tr class="wk"><td colspan="6">${k==='x'?'<span class="warn">⚠ Minggu belum diketahui — isi tanggal</span>':'Minggu ke-'+k} · ${g.length} item</td><td class="num">${rp(g.reduce((a,r)=>a+totB(r),0))}</td><td colspan="8"></td></tr>`;
     body+=g.map(r=>{const d=pd(r.eff),s=r.asumsi?'<span class="as">*</span>':'';return `<tr class="${r.asumsi?'asr':''}${r.cek?' cekd':''}">
       <td class="ck">${ckBtn(r)}</td><td>${idx.get(r.id)}</td>
       <td><div class="nm">${esc(r.nama)}</div>${r.ket?`<div class="ket">${esc(r.ket)}</div>`:''}</td>
-      <td class="num">${rp(r.harga)}</td><td class="num">${esc(r.qty)}</td><td class="num"><b>${rp(totB(r))}</b></td>
+      <td class="num">${fq(r.qty)}</td><td>${esc(r.satuan)||'<span class="mut">–</span>'}</td><td class="num">${rp(r.harga)}</td><td class="num"><b>${rp(totB(r))}</b></td>
       <td>${k==='x'?'<span class="warn">⚠ belum ada</span>':k+s}</td>
       <td>${d?HARI[d.getDay()]+s:''}</td><td>${d?d.getDate()+s:''}</td><td>${d?BLN[d.getMonth()]+s:''}</td><td>${d?d.getFullYear()+s:''}</td>
       <td><div class="th">${thumbs(r.bon,r.id,'bon')}</div></td><td><div class="th">${thumbs(r.tf,r.id,'tf')}</div></td>
       <td>${ro?'':`<div class="acts"><button class="btn sm" data-eb="${esc(r.id)}">Ubah</button><button class="btn sm del" data-db="${esc(r.id)}" aria-label="Hapus ${esc(r.nama)}">Hapus</button></div>`}</td></tr>`}).join('');
   }
   const sub=rows.reduce((a,r)=>a+totB(r),0);
-  body+=`<tr class="ft"><td colspan="5">${f||q||c?'Jumlah (tersaring)':'Jumlah bahan'}</td><td class="num">${rp(sub)}</td><td colspan="8"></td></tr>`;
+  body+=`<tr class="ft"><td colspan="6">${f||q||c?'Jumlah (tersaring)':'Jumlah bahan'}</td><td class="num">${rp(sub)}</td><td colspan="8"></td></tr>`;
   $('#tabB').innerHTML=head+'<tbody>'+body+'</tbody>';
+  {const th=$('#tabB thead');if(th){const hh=th.offsetHeight;if(hh)document.querySelectorAll('#tabB tr.wk td').forEach(td=>td.style.top=hh+'px')}}
   /* tampilan HP */
   const lastK=runs[runs.length-1].k;
   $('#listB').innerHTML=runs.map(({k,g},ri)=>{const key='b'+ri+'-'+k,open=q||f||isOpen(key,k===lastK&&ri===runs.length-1);
     return `<button class="wkh${k==='x'?' x':''}" data-wk="${key}" aria-expanded="${open}"><span class="t">${k==='x'?'⚠ Minggu belum diketahui':'Minggu ke-'+k}<small>${g.length} barang${k==='x'?' · isi tanggalnya':''}</small></span><b>${rp(g.reduce((a,r)=>a+totB(r),0))}</b><span class="ar">▾</span></button>`+
     (open?`<div class="its">${g.map(r=>{const d=pd(r.eff),s=r.asumsi?'<span class="as">*</span>':'';const nb=(r.bon||[]).length,nt=(r.tf||[]).length;return `<div class="it${r.cek?' cekd':''}">
       <div class="r1">${ckBtn(r)}<span class="no">${idx.get(r.id)}</span><span class="nm">${esc(r.nama)}</span><b>${rp(totB(r))}</b></div>
-      <div class="r2">${rp(r.harga)} × ${esc(r.qty)} · ${d?`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${s}`:'<span class="warn">tanggal belum ada</span>'}</div>
+      <div class="r2">${fq(r.qty)}${r.satuan?' '+esc(r.satuan):''} × ${rp(r.harga)} · ${d?`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${s}`:'<span class="warn">tanggal belum ada</span>'}</div>
       ${r.ket?`<div class="ket">${esc(r.ket)}</div>`:''}
       <div class="r3"><div class="th">${thumbs(r.bon,r.id,'bon')}${thumbs(r.tf,r.id,'tf')}</div><span class="mut" style="font-size:13px">${nb||nt?`Bon ${nb} · Transfer ${nt}`:'Belum ada foto'}</span><span class="sp"></span>${ro?'':`<span class="ab"><button class="lk" data-eb="${esc(r.id)}">Ubah / foto</button><button class="lk del" data-db="${esc(r.id)}">Hapus</button></span>`}</div></div>`}).join('')}</div>`:'')}).join('')+
     `<div class="tot"><div class="r1"><span>${f||q?'Jumlah (tersaring)':'Total bahan'}</span><span>${rp(sub)}</span></div><div class="mut" style="font-size:13px">${rows.length} barang${nAs?' · tanda * = tanggal asumsi':''}</div></div>`;
@@ -331,7 +333,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ck]'
 const openSet=new Map();const isOpen=(k,def)=>openSet.has(k)?openSet.get(k):def;
 
 let fb=null; // form state bahan (tambah: banyak item; ubah: satu item)
-const emptyItem=()=>({nama:'',harga:'',qty:1});
+const emptyItem=()=>({nama:'',qty:1,satuan:'',harga:''});
+const UNITS=['pak','unit','pcs','paket',"m'",'m2','ls','rit'];
+const satSel=(v,attr)=>`<select ${attr}><option value=""${v?'':' selected'}>–</option>${[...UNITS,...(v&&!UNITS.includes(v)?[v]:[])].map(u=>`<option value="${esc(u)}"${u===v?' selected':''}>${esc(u)}</option>`).join('')}</select>`;
 function openB(r){
   fb=r?{...r,bon:[...(r.bon||[])],tf:[...(r.tf||[])],added:[]}:{id:null,items:[emptyItem(),emptyItem(),emptyItem()],tanggal:today(),ket:'',bon:[],tf:[],added:[]};
   renderFB();$('#formB').scrollIntoView({block:'start',behavior:'smooth'});
@@ -339,8 +343,9 @@ function openB(r){
 function itemRows(){return fb.items.map((it,i)=>`<div class="mi" data-i="${i}">
     <span class="mn">${i+1}</span>
     <label class="mnm"><span>Nama barang</span><input data-f="nama" value="${esc(it.nama)}" placeholder="mis. Semen Tiga Roda" autocomplete="off" list="dlNama"></label>
-    <label><span>Harga satuan (Rp)</span><input data-f="harga" inputmode="numeric" value="${esc(it.harga)}" placeholder="0"></label>
     <label class="mq"><span>Qty</span><input data-f="qty" inputmode="decimal" value="${esc(it.qty)}"></label>
+    <label class="ms"><span>Satuan</span>${satSel(it.satuan,'data-f="satuan"')}</label>
+    <label class="mh"><span>Harga satuan (Rp)</span><input data-f="harga" inputmode="numeric" value="${esc(it.harga)}" placeholder="0"></label>
     <div class="mt"><span>Total</span><b data-t="${i}">${rp(toN(it.harga)*toN(it.qty))}</b></div>
     <button type="button" class="x mx" data-rmi="${i}" aria-label="Hapus baris ${i+1}" title="Hapus baris"${fb.items.length<2?' disabled':''}>×</button></div>`).join('')}
 function renderFB(){
@@ -355,10 +360,11 @@ function renderFB(){
     ${multi?`<div class="g2"><label>Tanggal belanja<input id="bTgl" type="date" value="${esc(fb.tanggal)}"></label><label>Keterangan (opsional, untuk semua item)<input id="bKet" value="${esc(fb.ket)}" placeholder="mis. Toko Bangunan Jaya"></label></div>
       <div class="mis" id="bItems">${itemRows()}</div>
       <datalist id="dlNama">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
-      <div class="row"><button type="button" class="btn" id="bAddRow">+ Tambah item</button><span class="mut" style="font-size:13px">Tekan Enter di kolom Qty untuk menambah baris baru.</span></div>`
-    :`<div class="g3"><label>Nama barang<input id="bNama" required value="${esc(fb.nama)}"></label>
-      <label>Harga satuan (Rp)<input id="bHarga" inputmode="numeric" required value="${esc(fb.harga)}"></label>
+      <div class="row"><button type="button" class="btn" id="bAddRow">+ Tambah item</button><span class="mut" style="font-size:13px">Tekan Enter di kolom Harga satuan untuk menambah baris baru.</span></div>`
+    :`<div class="g5"><label class="gn">Nama barang<input id="bNama" required value="${esc(fb.nama)}"></label>
       <label>Qty<input id="bQty" inputmode="decimal" value="${esc(fb.qty)}"></label>
+      <label>Satuan${satSel(fb.satuan||'','id="bSat"')}</label>
+      <label>Harga satuan (Rp)<input id="bHarga" inputmode="numeric" required value="${esc(fb.harga)}"></label>
       <label>Tanggal<input id="bTgl" type="date" value="${esc(fb.tanggal)}"></label></div>
     <label>Keterangan (opsional)<input id="bKet" value="${esc(fb.ket)}"></label>`}
     <div class="row mut" id="bInfo"></div>
@@ -369,7 +375,7 @@ function renderFB(){
   bInfo();
 }
 function readFB(){if(!fb)return;fb.tanggal=$('#bTgl').value;fb.ket=$('#bKet').value;
-  if(fb.id){fb.nama=$('#bNama').value;fb.harga=$('#bHarga').value;fb.qty=$('#bQty').value;return}
+  if(fb.id){fb.nama=$('#bNama').value;fb.harga=$('#bHarga').value;fb.qty=$('#bQty').value;fb.satuan=$('#bSat').value;return}
   document.querySelectorAll('#bItems .mi').forEach(el=>{const it=fb.items[+el.dataset.i];if(!it)return;el.querySelectorAll('[data-f]').forEach(i=>it[i.dataset.f]=i.value)})}
 const filledItems=()=>fb.items.filter(it=>String(it.nama).trim()||toN(it.harga));
 function bInfo(){const t=$('#bTgl').value,d=pd(t),w=mingguKe(t);let tot,cnt='';
@@ -384,7 +390,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest?.('#bItems'))return;e.preventDefault();
   const f=e.target.dataset.f,row=e.target.closest('.mi'),i=+row.dataset.i;
-  if(f==='nama')row.querySelector('[data-f="harga"]').focus();else if(f==='harga')row.querySelector('[data-f="qty"]').focus();
+  const nx={nama:'qty',qty:'satuan',satuan:'harga'}[f];
+  if(nx)row.querySelector(`[data-f="${nx}"]`).focus();
   else{if(i===fb.items.length-1)addItemRow(true);else document.querySelectorAll('#bItems [data-f="nama"]')[i+1]?.focus()}});
 /* file yang masih dipakai barang lain tidak ikut dihapus */
 const orphanFiles=(paths,exceptIds=[])=>{const used=new Set();for(const r of B)if(!exceptIds.includes(r.id))for(const p of [...(r.bon||[]),...(r.tf||[])])used.add(p);return [...new Set(paths)].filter(p=>!used.has(p))};
@@ -410,11 +417,11 @@ async function saveB(e){
     if(!f.length){$('#bMsg').textContent='Isi minimal satu item.';return}
     const bad=f.findIndex(it=>!String(it.nama).trim());if(bad>=0){$('#bMsg').textContent=`Nama barang di baris ${fb.items.indexOf(f[bad])+1} belum diisi.`;return}
     let no=B.reduce((a,r)=>Math.max(a,r.no||0),0);
-    const rows=f.map(it=>({nama:String(it.nama).trim(),harga:toN(it.harga),qty:toN(it.qty),tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf,no:++no}));
+    const rows=f.map(it=>({nama:String(it.nama).trim(),harga:toN(it.harga),qty:toN(it.qty),satuan:it.satuan||'',tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf,no:++no}));
     try{$('#bMsg').textContent=`Menyimpan ${rows.length} item…`;await api('save',{table:'bahan',op:'insert',rows});fb=null;renderFB();reload('bahan')}catch(err){$('#bMsg').textContent=errMsg(err)}
     return;
   }
-  const data={id:fb.id,nama:fb.nama.trim(),harga:toN(fb.harga),qty:toN(fb.qty),tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf};
+  const data={id:fb.id,nama:fb.nama.trim(),harga:toN(fb.harga),qty:toN(fb.qty),satuan:fb.satuan||'',tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf};
   if(!data.nama){$('#bMsg').textContent='Nama barang wajib diisi.';return}
   try{
     const old=B.find(r=>r.id===fb.id);data.no=old?.no||0;
@@ -531,8 +538,8 @@ const openI=new Set();
 function groupI(){
   const m=new Map();
   for(const r of viewB()){const k=keyI(r.nama);if(!k)continue;
-    if(!m.has(k))m.set(k,{k,nama:r.nama.trim(),beli:[],qty:0,total:0,min:Infinity,max:-Infinity});
-    const g=m.get(k);g.beli.push(r);g.qty+=+r.qty||0;g.total+=totB(r);if(+r.qty){g.min=Math.min(g.min,+r.harga||0);g.max=Math.max(g.max,+r.harga||0)}}
+    if(!m.has(k))m.set(k,{k,nama:r.nama.trim(),beli:[],qty:0,total:0,min:Infinity,max:-Infinity,sat:''});
+    const g=m.get(k);g.beli.push(r);if(r.satuan&&!g.sat)g.sat=r.satuan;g.qty+=+r.qty||0;g.total+=totB(r);if(+r.qty){g.min=Math.min(g.min,+r.harga||0);g.max=Math.max(g.max,+r.harga||0)}}
   return [...m.values()];
 }
 const fq=n=>(+n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
@@ -546,16 +553,16 @@ function drawI(){
   const det=g=>{let prev=null;const rows=[...g.beli].sort((a,b)=>(a.eff||'9')<(b.eff||'9')?-1:(a.eff||'9')>(b.eff||'9')?1:a.no-b.no);
     return `<div class="bi bh"><span>No</span><span>Tanggal</span><span class="num">Harga satuan</span><span>Perubahan</span><span class="num">Qty</span><span class="num">Total</span></div>`+rows.map(r=>{const d=pd(r.eff),h=+r.harga||0;
       const ch=prev==null?'<span class="cg mut">pertama</span>':h>prev?`<span class="cg naik">▲ naik ${rp(h-prev)}</span>`:h<prev?`<span class="cg turun">▼ turun ${rp(prev-h)}</span>`:'<span class="cg mut">= sama</span>';prev=h;
-      return `<div class="bi"><span class="mut">No ${r.urut}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><b class="num hs">${rp(h)}</b>${ch}<span class="num">× ${fq(r.qty)}</span><span class="num">${rp(totB(r))}</span></div>`}).join('')};
+      return `<div class="bi"><span class="mut">No ${r.urut}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><b class="num hs">${rp(h)}</b>${ch}<span class="num">× ${fq(r.qty)}${r.satuan?' '+esc(r.satuan):''}</span><span class="num">${rp(totB(r))}</span></div>`}).join('')};
   const head=`<thead><tr><th>No</th><th>Nama item</th><th class="num">Berapa kali dibeli</th><th class="num">Total kuantitas</th><th class="num">Harga satuan</th><th class="num">Total pembelian</th><th class="num">% dari bahan</th></tr></thead>`;
   const allTot=B.reduce((a,r)=>a+totB(r),0)||1;
   if(!gs.length){const m=`<div class="empty">${gotB?'Tidak ada item yang cocok.':'Memuat…'}</div>`;$('#tabI').innerHTML=head+`<tbody><tr><td colspan="7">${m}</td></tr></tbody>`;$('#listI').innerHTML=m;return}
-  $('#tabI').innerHTML=head+'<tbody>'+gs.map((g,i)=>`<tr class="ir" data-it="${esc(g.k)}" aria-expanded="${openI.has(g.k)}"><td>${i+1}</td><td><span class="nm">${esc(g.nama)}</span> <span class="ar mut">${openI.has(g.k)?'▴':'▾'}</span></td><td class="num">${g.beli.length}×</td><td class="num">${fq(g.qty)}</td><td class="num">${hrg(g)}</td><td class="num"><b>${rp(g.total)}</b></td><td class="num"><span class="mb2"><i style="width:${Math.min(100,g.total/allTot*100)}%"></i></span>${(g.total/allTot*100).toFixed(1)}%</td></tr>`+
+  $('#tabI').innerHTML=head+'<tbody>'+gs.map((g,i)=>`<tr class="ir" data-it="${esc(g.k)}" aria-expanded="${openI.has(g.k)}"><td>${i+1}</td><td><span class="nm">${esc(g.nama)}</span> <span class="ar mut">${openI.has(g.k)?'▴':'▾'}</span></td><td class="num">${g.beli.length}×</td><td class="num">${fq(g.qty)}${g.sat?' '+esc(g.sat):''}</td><td class="num">${hrg(g)}</td><td class="num"><b>${rp(g.total)}</b></td><td class="num"><span class="mb2"><i style="width:${Math.min(100,g.total/allTot*100)}%"></i></span>${(g.total/allTot*100).toFixed(1)}%</td></tr>`+
     (openI.has(g.k)?`<tr class="idt"><td></td><td colspan="6">${det(g)}</td></tr>`:'')).join('')+
     `<tr class="ft"><td colspan="2">${q?'Jumlah (tersaring)':'Jumlah'} · ${gs.length} jenis item</td><td class="num">${gs.reduce((a,g)=>a+g.beli.length,0)}×</td><td class="num">${fq(tq)}</td><td></td><td class="num">${rp(tot)}</td><td></td></tr></tbody>`;
   $('#listI').innerHTML=`<div class="its" style="margin-top:0;border-top:1px solid var(--line);border-radius:8px">${gs.map(g=>`<div class="it ir" data-it="${esc(g.k)}" role="button" tabindex="0" aria-expanded="${openI.has(g.k)}">
       <div class="r1"><span class="nm">${esc(g.nama)}</span><b>${rp(g.total)}</b></div>
-      <div class="pc"><span>Dibeli <b>${g.beli.length}×</b></span><span>Qty <b>${fq(g.qty)}</b></span><span>${hrg(g)}</span></div>
+      <div class="pc"><span>Dibeli <b>${g.beli.length}×</b></span><span>Qty <b>${fq(g.qty)}${g.sat?' '+esc(g.sat):''}</b></span><span>${hrg(g)}</span></div>
       ${openI.has(g.k)?`<div class="idt">${det(g)}</div>`:''}</div>`).join('')}</div>
     <div class="tot"><div class="r1"><span>${gs.length} jenis item</span><span>${rp(tot)}</span></div><div class="mut" style="font-size:13px">${gs.reduce((a,g)=>a+g.beli.length,0)} kali belanja · total qty ${fq(tq)}</div></div>`;
 }
@@ -606,23 +613,23 @@ function buildXlsx(){
   const s1=[[{v:'Rekap Pengeluaran - KAI unit RMP',s:5}],['Diunduh',tglS(today())],[],[T('Keterangan'),T('Jumlah (Rp)')],['Modal',M(m)],['Total bahan & material',M(tb)],['Total upah pegawai',M(tu)],[T('Total pengeluaran'),MT('B6+B7',tb+tu)],[T('Sisa modal'),MT('B5-B8',m-tb-tu)],[],
     [H('Minggu ke'),H('Bahan & material'),H('Upah pegawai'),H('Jumlah')],...pm.map(([k,v],i)=>[k==='x'?'Belum diketahui':k,M(v[0]),M(v[1]),{f:`B${12+i}+C${12+i}`,v:v[0]+v[1],s:2}]),
     [T('Jumlah'),MT(`SUM(B12:B${11+pm.length})`,tb),MT(`SUM(C12:C${11+pm.length})`,tu),MT(`SUM(D12:D${11+pm.length})`,tb+tu)]];
-  const s2=[[H('No'),H('Nama barang'),H('Harga satuan'),H('Qty'),H('Total harga'),H('Minggu ke'),H('Hari'),H('Tanggal'),H('Bulan'),H('Tahun'),H('Tanggal asumsi'),H('Keterangan'),H('Foto bon'),H('Bukti transfer'),H('Sudah dicek')],
-    ...eb.map((r,i)=>{const d=pd(r.eff),n=i+2;return [i+1,r.nama,M(r.harga),+r.qty||0,{f:`C${n}*D${n}`,v:totB(r),s:2},r.eff?mingguKe(r.eff):'Belum diketahui',d?HARI[d.getDay()]:'',d?d.getDate():'',d?BLN[d.getMonth()]:'',d?d.getFullYear():'',r.asumsi?'Ya':'',r.ket||'',(r.bon||[]).map(purl).join(' | '),(r.tf||[]).map(purl).join(' | '),r.cek?'Ya':'']}),
-    [T(''),T('Jumlah'),T(''),{f:`SUM(D2:D${eb.length+1})`,v:eb.reduce((a,r)=>a+(+r.qty||0),0),s:4},MT(`SUM(E2:E${eb.length+1})`,tb)]];
+  const s2=[[H('No'),H('Nama barang'),H('Qty'),H('Satuan'),H('Harga satuan'),H('Total harga'),H('Minggu ke'),H('Hari'),H('Tanggal'),H('Bulan'),H('Tahun'),H('Tanggal asumsi'),H('Keterangan'),H('Foto bon'),H('Bukti transfer'),H('Sudah dicek')],
+    ...eb.map((r,i)=>{const d=pd(r.eff),n=i+2;return [i+1,r.nama,+r.qty||0,r.satuan||'',M(r.harga),{f:`C${n}*E${n}`,v:totB(r),s:2},r.eff?mingguKe(r.eff):'Belum diketahui',d?HARI[d.getDay()]:'',d?d.getDate():'',d?BLN[d.getMonth()]:'',d?d.getFullYear():'',r.asumsi?'Ya':'',r.ket||'',(r.bon||[]).map(purl).join(' | '),(r.tf||[]).map(purl).join(' | '),r.cek?'Ya':'']}),
+    [T(''),T('Jumlah'),T(''),T(''),T(''),MT(`SUM(F2:F${eb.length+1})`,tb)]];
   const us=[...U].sort((a,b)=>a.tanggal<b.tanggal?-1:1),lc=colL(2+W.length);
   const s3=[[H('Hari'),H('Tanggal'),H('Minggu ke'),...W.map(H),H('Jumlah'),H('Keterangan')],
     ...us.map((r,i)=>{const d=pd(r.tanggal),n=i+2;return [d?HARI[d.getDay()]:'',tglS(r.tanggal),mingguKe(r.tanggal),...W.map(w=>M((r.gaji||{})[w]||0)),{f:`SUM(D${n}:${colL(2+W.length-1)}${n})`,v:totU(r),s:2},r.ket||'']}),
     [T('Total'),T(''),T(''),...W.map((w,j)=>MT(`SUM(${colL(3+j)}2:${colL(3+j)}${us.length+1})`,U.reduce((a,r)=>a+(+(r.gaji||{})[w]||0),0))),MT(`SUM(${lc}2:${lc}${us.length+1})`,tu)]];
-  const s4=[[H('No'),H('Nama item'),H('Berapa kali dibeli'),H('Total kuantitas'),H('Harga satuan terendah'),H('Harga satuan tertinggi'),H('Total pembelian'),H('% dari bahan')],
-    ...gs.map((g,i)=>[i+1,g.nama,g.beli.length,g.qty,g.min===Infinity?'':M(g.min),g.max===-Infinity?'':M(g.max),M(g.total),{f:`G${i+2}/G${gs.length+2}`,v:tb?g.total/tb:0,s:6}]),
-    [T(''),T(`Jumlah · ${gs.length} jenis item`),{f:`SUM(C2:C${gs.length+1})`,v:eb.length,s:4},{f:`SUM(D2:D${gs.length+1})`,v:gs.reduce((a,g)=>a+g.qty,0),s:4},T(''),T(''),MT(`SUM(G2:G${gs.length+1})`,tb)]];
-  const s5=[[H('Nama item'),H('No belanja'),H('Tanggal'),H('Tanggal asumsi'),H('Harga satuan'),H('Perubahan'),H('Selisih (Rp)'),H('Qty'),H('Total')]];
-  for(const g of gs)for(const {r,h,ch} of itemDetail(g))s5.push([g.nama,r.urut,tglS(r.eff)||'tanpa tanggal',r.asumsi?'Ya':'',M(h),ch[0],ch[1]?M(ch[0]==='turun'?-ch[1]:ch[1]):'',+r.qty||0,M(totB(r))]);
+  const s4=[[H('No'),H('Nama item'),H('Berapa kali dibeli'),H('Total kuantitas'),H('Satuan'),H('Harga satuan terendah'),H('Harga satuan tertinggi'),H('Total pembelian'),H('% dari bahan')],
+    ...gs.map((g,i)=>[i+1,g.nama,g.beli.length,g.qty,g.sat||'',g.min===Infinity?'':M(g.min),g.max===-Infinity?'':M(g.max),M(g.total),{f:`H${i+2}/H${gs.length+2}`,v:tb?g.total/tb:0,s:6}]),
+    [T(''),T(`Jumlah · ${gs.length} jenis item`),{f:`SUM(C2:C${gs.length+1})`,v:eb.length,s:4},{f:`SUM(D2:D${gs.length+1})`,v:gs.reduce((a,g)=>a+g.qty,0),s:4},T(''),T(''),T(''),MT(`SUM(H2:H${gs.length+1})`,tb)]];
+  const s5=[[H('Nama item'),H('No belanja'),H('Tanggal'),H('Tanggal asumsi'),H('Harga satuan'),H('Perubahan'),H('Selisih (Rp)'),H('Qty'),H('Satuan'),H('Total')]];
+  for(const g of gs)for(const {r,h,ch} of itemDetail(g))s5.push([g.nama,r.urut,tglS(r.eff)||'tanpa tanggal',r.asumsi?'Ya':'',M(h),ch[0],ch[1]?M(ch[0]==='turun'?-ch[1]:ch[1]):'',+r.qty||0,r.satuan||'',M(totB(r))]);
   return xlsx([
     {name:'Ringkasan',rows:s1,widths:[28,22,18,18]},
-    {name:'Bahan & Material',rows:s2,widths:[6,32,15,8,16,11,10,9,12,8,14,28,40,40,12],freeze:1},
+    {name:'Bahan & Material',rows:s2,widths:[6,32,8,9,15,16,11,10,9,12,8,14,28,40,40,12],freeze:1},
     {name:'Upah Pegawai',rows:s3,widths:[10,18,11,...W.map(()=>13),15,28],freeze:1},
-    {name:'Rekap Item',rows:s4,widths:[6,32,17,15,20,20,18,12],freeze:1},
+    {name:'Rekap Item',rows:s4,widths:[6,32,17,15,9,20,20,18,12],freeze:1},
     {name:'Rincian Harga Item',rows:s5,widths:[32,11,18,14,15,12,14,8,16],freeze:1}]);
 }
 function saveBlob(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -634,15 +641,15 @@ function printHtml(which){
   const sec={};
   sec.ringkasan=`<h2>Ringkasan</h2>${tbl([['Keterangan'],['Jumlah',1]],[['Modal',m],['Total bahan & material',tb],['Total upah pegawai',tu],['Total pengeluaran',tb+tu],['Sisa modal',m-tb-tu]].map(([k,v],i)=>`<tr>${td(esc(k),0,i>2)}${td(rp(v),1,i>2)}</tr>`))}
     <h3>Per minggu</h3>${tbl([['Minggu ke'],['Bahan & material',1],['Upah pegawai',1],['Jumlah',1]],perMinggu().map(([k,v])=>`<tr>${td(k==='x'?'Belum diketahui':k)}${td(rp(v[0]),1)}${td(rp(v[1]),1)}${td(rp(v[0]+v[1]),1,1)}</tr>`))}`;
-  sec.bahan=`<h2>Bahan &amp; material</h2>${tbl([['Cek'],['No'],['Nama barang'],['Harga satuan',1],['Qty',1],['Total harga',1],['Minggu'],['Hari'],['Tgl'],['Bulan'],['Tahun'],['Foto']],
-    eb.map((r,i)=>{const d=pd(r.eff),s=r.asumsi?'*':'';return `<tr>${td(r.cek?'✓':'')}${td(i+1)}${td(esc(r.nama)+(r.ket?`<br><small>${esc(r.ket)}</small>`:''))}${td(rp(r.harga),1)}${td(fq(r.qty),1)}${td(rp(totB(r)),1,1)}${td(r.eff?mingguKe(r.eff)+s:'–')}${td(d?HARI[d.getDay()]+s:'')}${td(d?d.getDate()+s:'')}${td(d?BLN[d.getMonth()]+s:'')}${td(d?d.getFullYear()+s:'')}${td(`${(r.bon||[]).length?'Bon '+(r.bon||[]).length:''}${(r.tf||[]).length?' TF '+(r.tf||[]).length:''}`)}</tr>`}),
-    `<tr>${td('')}${td('')}${td('Jumlah',0,1)}${td('')}${td('')}${td(rp(tb),1,1)}<td colspan="6"></td></tr>`)}<p class="nt">* tanggal asumsi, diambil dari barang bertanggal sebelumnya sesuai urutan input.</p>`;
+  sec.bahan=`<h2>Bahan &amp; material</h2>${tbl([['Cek'],['No'],['Nama barang'],['Qty',1],['Satuan'],['Harga satuan',1],['Total harga',1],['Minggu'],['Hari'],['Tgl'],['Bulan'],['Tahun'],['Foto']],
+    eb.map((r,i)=>{const d=pd(r.eff),s=r.asumsi?'*':'';return `<tr>${td(r.cek?'✓':'')}${td(i+1)}${td(esc(r.nama)+(r.ket?`<br><small>${esc(r.ket)}</small>`:''))}${td(fq(r.qty),1)}${td(esc(r.satuan))}${td(rp(r.harga),1)}${td(rp(totB(r)),1,1)}${td(r.eff?mingguKe(r.eff)+s:'–')}${td(d?HARI[d.getDay()]+s:'')}${td(d?d.getDate()+s:'')}${td(d?BLN[d.getMonth()]+s:'')}${td(d?d.getFullYear()+s:'')}${td(`${(r.bon||[]).length?'Bon '+(r.bon||[]).length:''}${(r.tf||[]).length?' TF '+(r.tf||[]).length:''}`)}</tr>`}),
+    `<tr>${td('')}${td('')}${td('Jumlah',0,1)}${td('')}${td('')}${td('')}${td(rp(tb),1,1)}<td colspan="6"></td></tr>`)}<p class="nt">* tanggal asumsi, diambil dari barang bertanggal sebelumnya sesuai urutan input.</p>`;
   const us=[...U].sort((a,b)=>a.tanggal<b.tanggal?-1:1);
   sec.upah=`<h2>Upah pegawai</h2>${tbl([['Hari'],['Tanggal'],['Minggu'],...W.map(w=>[w,1]),['Jumlah',1],['Keterangan']],
     us.map(r=>{const d=pd(r.tanggal);return `<tr>${td(d?HARI[d.getDay()]:'')}${td(tglS(r.tanggal))}${td(mingguKe(r.tanggal))}${W.map(w=>td((r.gaji||{})[w]?rp(r.gaji[w]):'–',1)).join('')}${td(rp(totU(r)),1,1)}${td(esc(r.ket))}</tr>`}),
     `<tr>${td('Total',0,1)}${td('')}${td('')}${W.map(w=>td(rp(U.reduce((a,r)=>a+(+(r.gaji||{})[w]||0),0)),1,1)).join('')}${td(rp(tu),1,1)}${td('')}</tr>`)}`;
   sec.item=`<h2>Rekap item</h2>${tbl([['No'],['Nama item'],['Dibeli',1],['Total qty',1],['Harga satuan per tanggal'],['Total pembelian',1]],
-    gs.map((g,i)=>`<tr>${td(i+1)}${td('<b>'+esc(g.nama)+'</b>')}${td(g.beli.length+'×',1)}${td(fq(g.qty),1)}${td(itemDetail(g).map(({r,h,ch})=>`${tglS(r.eff)||'tanpa tanggal'}${r.asumsi?'*':''}: <b>${rp(h)}</b> × ${fq(r.qty)}${ch[0]==='naik'?` <span class="up">▲ naik ${rp(ch[1])}</span>`:ch[0]==='turun'?` <span class="dn">▼ turun ${rp(ch[1])}</span>`:ch[0]==='sama'?' = sama':''}`).join('<br>'))}${td(rp(g.total),1,1)}</tr>`),
+    gs.map((g,i)=>`<tr>${td(i+1)}${td('<b>'+esc(g.nama)+'</b>')}${td(g.beli.length+'×',1)}${td(fq(g.qty)+(g.sat?' '+esc(g.sat):''),1)}${td(itemDetail(g).map(({r,h,ch})=>`${tglS(r.eff)||'tanpa tanggal'}${r.asumsi?'*':''}: <b>${rp(h)}</b> × ${fq(r.qty)}${r.satuan?' '+esc(r.satuan):''}${ch[0]==='naik'?` <span class="up">▲ naik ${rp(ch[1])}</span>`:ch[0]==='turun'?` <span class="dn">▼ turun ${rp(ch[1])}</span>`:ch[0]==='sama'?' = sama':''}`).join('<br>'))}${td(rp(g.total),1,1)}</tr>`),
     `<tr>${td('')}${td(`Jumlah · ${gs.length} jenis item`,0,1)}${td(eb.length+'×',1,1)}${td(fq(gs.reduce((a,g)=>a+g.qty,0)),1,1)}${td('')}${td(rp(tb),1,1)}</tr>`)}`;
   const order=which==='all'?['ringkasan','bahan','upah','item']:[which];
   return `<header class="ph"><h1>Rekap Pengeluaran - KAI unit RMP</h1><div>Diunduh ${tglS(today())} · Modal ${rp(m)} · Pengeluaran ${rp(tb+tu)} · Sisa ${rp(m-tb-tu)}</div></header>`+order.map((k,i)=>`<section class="ps${i?' pb':''}">${sec[k]}</section>`).join('');
@@ -716,7 +723,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pinF')return;e.pr
 document.addEventListener('click',e=>{if(e.target.id==='pinX')$('#lb').innerHTML=''});
 
 /* ---------- data (Supabase, real-time) ---------- */
-const mapB=r=>({id:r.id,no:+r.no||0,nama:r.nama||'',harga:+r.harga||0,qty:+r.qty||0,tanggal:r.tanggal||'',ket:r.ket||'',bon:r.bon||[],tf:r.tf||[],cek:!!r.cek});
+const mapB=r=>({id:r.id,no:+r.no||0,nama:r.nama||'',harga:+r.harga||0,qty:+r.qty||0,tanggal:r.tanggal||'',ket:r.ket||'',bon:r.bon||[],tf:r.tf||[],cek:!!r.cek,satuan:r.satuan||''});
 const mapU=r=>({id:r.tanggal,tanggal:r.tanggal,gaji:r.gaji||{},ket:r.ket||''});
 async function reload(t){
   if(!SB)return;
