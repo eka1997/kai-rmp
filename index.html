@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rekap Pengeluaran Proyek</title>
+<title>Rekap Pengeluaran - KAI unit RMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ pre,.scroll{overflow-x:auto}
 </style>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div><h1>Rekap Pengeluaran Proyek</h1><div class="mut">Bahan &amp; material dan upah pegawai, dihitung otomatis per minggu.</div></div>
+    <div><h1>Rekap Pengeluaran - KAI unit RMP</h1><div class="mut">Bahan &amp; material dan upah pegawai, dihitung otomatis per minggu.</div></div>
     <div class="row" style="justify-content:flex-end"><span id="status" class="mut">Memuat data…</span><button class="btn sm" id="pinBtn">Masuk untuk mengubah</button></div>
   </div>
   <div class="sum">
@@ -542,7 +542,7 @@ function itemDetail(g){let prev=null;return [...g.beli].sort((a,b)=>(a.eff||'9')
 function buildXlsx(){
   const tb=B.reduce((a,r)=>a+totB(r),0),tu=U.reduce((a,r)=>a+totU(r),0),m=+cfg.modal||0,W=workers(),eb=viewB(),gs=groupI().sort((a,b)=>a.k.localeCompare(b.k,'id'));
   const pm=perMinggu();
-  const s1=[[{v:'Rekap Pengeluaran Proyek',s:5}],['Diunduh',tglS(today())],[],[T('Keterangan'),T('Jumlah (Rp)')],['Modal',M(m)],['Total bahan & material',M(tb)],['Total upah pegawai',M(tu)],[T('Total pengeluaran'),MT('B6+B7',tb+tu)],[T('Sisa modal'),MT('B5-B8',m-tb-tu)],[],
+  const s1=[[{v:'Rekap Pengeluaran - KAI unit RMP',s:5}],['Diunduh',tglS(today())],[],[T('Keterangan'),T('Jumlah (Rp)')],['Modal',M(m)],['Total bahan & material',M(tb)],['Total upah pegawai',M(tu)],[T('Total pengeluaran'),MT('B6+B7',tb+tu)],[T('Sisa modal'),MT('B5-B8',m-tb-tu)],[],
     [H('Minggu ke'),H('Bahan & material'),H('Upah pegawai'),H('Jumlah')],...pm.map(([k,v],i)=>[k==='x'?'Belum diketahui':k,M(v[0]),M(v[1]),{f:`B${12+i}+C${12+i}`,v:v[0]+v[1],s:2}]),
     [T('Jumlah'),MT(`SUM(B12:B${11+pm.length})`,tb),MT(`SUM(C12:C${11+pm.length})`,tu),MT(`SUM(D12:D${11+pm.length})`,tb+tu)]];
   const s2=[[H('No'),H('Nama barang'),H('Harga satuan'),H('Qty'),H('Total harga'),H('Minggu ke'),H('Hari'),H('Tanggal'),H('Bulan'),H('Tahun'),H('Tanggal asumsi'),H('Keterangan'),H('Foto bon'),H('Bukti transfer')],
@@ -584,11 +584,11 @@ function printHtml(which){
     gs.map((g,i)=>`<tr>${td(i+1)}${td('<b>'+esc(g.nama)+'</b>')}${td(g.beli.length+'×',1)}${td(fq(g.qty),1)}${td(itemDetail(g).map(({r,h,ch})=>`${tglS(r.eff)||'tanpa tanggal'}${r.asumsi?'*':''}: <b>${rp(h)}</b> × ${fq(r.qty)}${ch[0]==='naik'?` <span class="up">▲ naik ${rp(ch[1])}</span>`:ch[0]==='turun'?` <span class="dn">▼ turun ${rp(ch[1])}</span>`:ch[0]==='sama'?' = sama':''}`).join('<br>'))}${td(rp(g.total),1,1)}</tr>`),
     `<tr>${td('')}${td(`Jumlah · ${gs.length} jenis item`,0,1)}${td(eb.length+'×',1,1)}${td(fq(gs.reduce((a,g)=>a+g.qty,0)),1,1)}${td('')}${td(rp(tb),1,1)}</tr>`)}`;
   const order=which==='all'?['ringkasan','bahan','upah','item']:[which];
-  return `<header class="ph"><h1>Rekap Pengeluaran Proyek</h1><div>Diunduh ${tglS(today())} · Modal ${rp(m)} · Pengeluaran ${rp(tb+tu)} · Sisa ${rp(m-tb-tu)}</div></header>`+order.map((k,i)=>`<section class="ps${i?' pb':''}">${sec[k]}</section>`).join('');
+  return `<header class="ph"><h1>Rekap Pengeluaran - KAI unit RMP</h1><div>Diunduh ${tglS(today())} · Modal ${rp(m)} · Pengeluaran ${rp(tb+tu)} · Sisa ${rp(m-tb-tu)}</div></header>`+order.map((k,i)=>`<section class="ps${i?' pb':''}">${sec[k]}</section>`).join('');
 }
 function doPdf(which){
   $('#printArea').innerHTML=printHtml(which);
-  const old=document.title;document.title='Rekap Pengeluaran '+today()+(which==='all'?'':' - '+which);
+  const old=document.title;document.title='Rekap Pengeluaran KAI RMP '+today()+(which==='all'?'':' - '+which);
   document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');document.title=old;$('#printArea').innerHTML='';window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);
@@ -611,7 +611,7 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-dl]');if(!o)return;
   if(!gotB){$('#dlM').textContent='Data belum termuat.';return}
   const k=o.dataset.dl;
-  if(k==='xlsx'){try{saveBlob(`Rekap Pengeluaran ${today()}.xlsx`,buildXlsx());$('#lb').innerHTML=''}catch(err){console.error(err);$('#dlM').textContent='Gagal membuat file Excel.'}}
+  if(k==='xlsx'){try{saveBlob(`Rekap Pengeluaran KAI RMP ${today()}.xlsx`,buildXlsx());$('#lb').innerHTML=''}catch(err){console.error(err);$('#dlM').textContent='Gagal membuat file Excel.'}}
   else{$('#lb').innerHTML='';doPdf(k==='pdf-all'?'all':curTab())}
 });
 
