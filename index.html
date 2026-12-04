@@ -110,6 +110,11 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .lb.dlg .btn{background:var(--panel);color:var(--ink);border-color:var(--ink)}.lb.dlg .btn.pri{background:var(--brick);color:#fff;border-color:var(--brick)}
 .lb.dlg{grid-template-rows:1fr;place-items:center;padding:16px}.lb.dlg .card{max-height:calc(100vh - 32px);overflow:auto}
 .ab{display:inline-flex;gap:4px;white-space:nowrap}
+.smo{display:none}@media(max-width:760px){.smo{display:inline}}
+.ir{cursor:pointer}.ir:hover td{background:var(--soft)}tr.idt td{background:var(--soft);padding-top:0}
+.bi{display:grid;grid-template-columns:70px minmax(0,1fr) auto 120px;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.bi:last-child{border-bottom:0}
+.it .idt{background:var(--soft);border-radius:6px;padding:4px 10px;margin-top:6px}.it .bi{grid-template-columns:52px minmax(0,1fr) auto;font-size:13px}.it .bi b{grid-column:1/-1;text-align:right}
+.mb2{display:inline-block;width:60px;height:8px;background:var(--soft);border:1px solid var(--line);margin-right:8px;vertical-align:middle}.mb2 i{display:block;height:100%;background:var(--brick)}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .btn.del{border-color:var(--brick);color:var(--brick)}.lk.del{color:var(--mut)}
 .x{border:0;background:none;color:var(--brick);font-size:18px;line-height:1;width:28px;height:28px;margin-left:2px;border-radius:50%;cursor:pointer;vertical-align:middle}.x:hover{background:var(--soft)}
@@ -121,7 +126,8 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-bahan" aria-selected="true" data-v="bahan">Bahan<span class="lg"> &amp; material</span></button>
     <button class="tab" role="tab" id="t-upah" aria-selected="false" data-v="upah">Upah<span class="lg"> pegawai</span></button>
-    <button class="tab" role="tab" id="t-set" aria-selected="false" data-v="set">Pengaturan</button>
+    <button class="tab" role="tab" id="t-item" aria-selected="false" data-v="item"><span class="lg">Rekap item</span><span class="smo">Item</span></button>
+    <button class="tab" role="tab" id="t-set" aria-selected="false" data-v="set"><span class="lg">Pengaturan</span><span class="smo">Atur</span></button>
   </div>
 
   <section id="v-bahan">
@@ -146,6 +152,22 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     </div>
     <div id="formU"></div>
     <div class="scroll dt"><table id="tabU"></table></div><div class="ml" id="listU"></div>
+  </section>
+
+  <section id="v-item" hidden>
+    <div class="bar">
+      <input type="search" id="qI" placeholder="Cari item…" aria-label="Cari item">
+      <select id="sI" aria-label="Urutkan">
+        <option value="total">Urut: total pembelian terbesar</option>
+        <option value="qty">Urut: kuantitas terbanyak</option>
+        <option value="kali">Urut: paling sering dibeli</option>
+        <option value="nama">Urut: nama A–Z</option>
+      </select>
+      <span class="sp"></span>
+      <button class="btn" id="csvI">Unduh CSV</button>
+    </div>
+    <p class="mut" style="font-size:14px;margin:-6px 0 14px">Barang dengan nama yang sama digabung (huruf besar/kecil dan spasi diabaikan), misalnya “Paku 7” yang dibeli 3 kali. Ketuk satu item untuk melihat rincian tiap pembelian.</p>
+    <div class="scroll dt"><table id="tabI"></table></div><div class="ml" id="listI"></div>
   </section>
 
   <section id="v-set" hidden>
@@ -392,7 +414,7 @@ function drawLb(){
 /* ---------- events ---------- */
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
-  for(const v of ['bahan','upah','set'])$('#v-'+v).hidden=v!==t.dataset.v;
+  for(const v of ['bahan','upah','item','set'])$('#v-'+v).hidden=v!==t.dataset.v;
 }));
 $('#qB').addEventListener('input',drawB);$('#fB').addEventListener('change',drawB);$('#fU').addEventListener('change',drawU);
 $('#addB').addEventListener('click',()=>{cancelB();openB(null)});
@@ -428,7 +450,45 @@ $('#csvU').addEventListener('click',()=>{const W=workers();const rows=[['Hari','
   [...U].sort((a,b)=>a.tanggal<b.tanggal?-1:1).forEach(r=>{const d=pd(r.tanggal);rows.push([d?HARI[d.getDay()]:'',r.tanggal,mingguKe(r.tanggal),...W.map(w=>(r.gaji||{})[w]||0),totU(r),r.ket||''])});
   rows.push(['Total','','',...W.map(w=>U.reduce((a,r)=>a+(+(r.gaji||{})[w]||0),0)),U.reduce((a,r)=>a+totU(r),0),'']);save('rekap-upah.csv',csv(rows))});
 
-function all(){drawSum();drawB();drawU()}
+/* ---------- rekap per item ---------- */
+const keyI=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const openI=new Set();
+function groupI(){
+  const m=new Map();
+  for(const r of effB()){const k=keyI(r.nama);if(!k)continue;
+    if(!m.has(k))m.set(k,{k,nama:r.nama.trim(),beli:[],qty:0,total:0,min:Infinity,max:-Infinity});
+    const g=m.get(k);g.beli.push(r);g.qty+=+r.qty||0;g.total+=totB(r);if(+r.qty){g.min=Math.min(g.min,+r.harga||0);g.max=Math.max(g.max,+r.harga||0)}}
+  return [...m.values()];
+}
+const fq=n=>(+n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+const hrg=g=>g.min===Infinity?'–':g.min===g.max?rp(g.min):rp(g.min)+' – '+rp(g.max);
+function drawI(){
+  const q=keyI($('#qI').value),s=$('#sI').value;
+  let gs=groupI().filter(g=>!q||g.k.includes(q));
+  const cmp={total:(a,b)=>b.total-a.total,qty:(a,b)=>b.qty-a.qty,kali:(a,b)=>b.beli.length-a.beli.length||b.total-a.total,nama:(a,b)=>a.k.localeCompare(b.k,'id')}[s];
+  gs.sort(cmp);
+  const all_=groupI(),tot=gs.reduce((a,g)=>a+g.total,0),tq=gs.reduce((a,g)=>a+g.qty,0);
+  const det=g=>g.beli.map(r=>{const d=pd(r.eff);return `<div class="bi"><span class="mut">No ${r.no}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><span class="num">${fq(r.qty)} × ${rp(r.harga)}</span><b class="num">${rp(totB(r))}</b></div>`}).join('');
+  const head=`<thead><tr><th>No</th><th>Nama item</th><th class="num">Berapa kali dibeli</th><th class="num">Total kuantitas</th><th class="num">Harga satuan</th><th class="num">Total pembelian</th><th class="num">% dari bahan</th></tr></thead>`;
+  const allTot=B.reduce((a,r)=>a+totB(r),0)||1;
+  if(!gs.length){const m=`<div class="empty">${gotB?'Tidak ada item yang cocok.':'Memuat…'}</div>`;$('#tabI').innerHTML=head+`<tbody><tr><td colspan="7">${m}</td></tr></tbody>`;$('#listI').innerHTML=m;return}
+  $('#tabI').innerHTML=head+'<tbody>'+gs.map((g,i)=>`<tr class="ir" data-it="${esc(g.k)}" aria-expanded="${openI.has(g.k)}"><td>${i+1}</td><td><span class="nm">${esc(g.nama)}</span> <span class="ar mut">${openI.has(g.k)?'▴':'▾'}</span></td><td class="num">${g.beli.length}×</td><td class="num">${fq(g.qty)}</td><td class="num">${hrg(g)}</td><td class="num"><b>${rp(g.total)}</b></td><td class="num"><span class="mb2"><i style="width:${Math.min(100,g.total/allTot*100)}%"></i></span>${(g.total/allTot*100).toFixed(1)}%</td></tr>`+
+    (openI.has(g.k)?`<tr class="idt"><td></td><td colspan="6">${det(g)}</td></tr>`:'')).join('')+
+    `<tr class="ft"><td colspan="2">${q?'Jumlah (tersaring)':'Jumlah'} · ${gs.length} jenis item</td><td class="num">${gs.reduce((a,g)=>a+g.beli.length,0)}×</td><td class="num">${fq(tq)}</td><td></td><td class="num">${rp(tot)}</td><td></td></tr></tbody>`;
+  $('#listI').innerHTML=`<div class="its" style="margin-top:0;border-top:1px solid var(--line);border-radius:8px">${gs.map(g=>`<div class="it ir" data-it="${esc(g.k)}" role="button" tabindex="0" aria-expanded="${openI.has(g.k)}">
+      <div class="r1"><span class="nm">${esc(g.nama)}</span><b>${rp(g.total)}</b></div>
+      <div class="pc"><span>Dibeli <b>${g.beli.length}×</b></span><span>Qty <b>${fq(g.qty)}</b></span><span>${hrg(g)}</span></div>
+      ${openI.has(g.k)?`<div class="idt">${det(g)}</div>`:''}</div>`).join('')}</div>
+    <div class="tot"><div class="r1"><span>${gs.length} jenis item</span><span>${rp(tot)}</span></div><div class="mut" style="font-size:13px">${gs.reduce((a,g)=>a+g.beli.length,0)} kali belanja · total qty ${fq(tq)}</div></div>`;
+}
+$('#qI').addEventListener('input',drawI);$('#sI').addEventListener('change',drawI);
+document.addEventListener('click',e=>{const r=e.target.closest('.ir[data-it]');if(!r)return;const k=r.dataset.it;openI.has(k)?openI.delete(k):openI.add(k);drawI()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.ir[data-it]')){e.preventDefault();e.target.click()}});
+$('#csvI').addEventListener('click',()=>{const rows=[['No','Nama item','Berapa kali dibeli','Total kuantitas','Harga satuan terendah','Harga satuan tertinggi','Total pembelian']];
+  groupI().sort((a,b)=>b.total-a.total).forEach((g,i)=>rows.push([i+1,g.nama,g.beli.length,g.qty,g.min===Infinity?'':g.min,g.max===-Infinity?'':g.max,g.total]));
+  save('rekap-per-item.csv',csv(rows))});
+
+function all(){drawSum();drawB();drawU();drawI()}
 all();fillSet();
 
 /* ---------- hapus cepat ---------- */
