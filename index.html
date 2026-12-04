@@ -107,6 +107,14 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .pc{display:flex;flex-wrap:wrap;gap:6px}.pc span{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
 .tot{background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:12px 14px;margin-top:14px;display:grid;gap:6px}
 .tot .r1{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+.lb.dlg .btn{background:var(--panel);color:var(--ink);border-color:var(--ink)}.lb.dlg .btn.pri{background:var(--brick);color:#fff;border-color:var(--brick)}
+.lb.dlg{grid-template-rows:1fr;place-items:center;padding:16px}.lb.dlg .card{max-height:calc(100vh - 32px);overflow:auto}
+.ab{display:inline-flex;gap:4px;white-space:nowrap}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.btn.del{border-color:var(--brick);color:var(--brick)}.lk.del{color:var(--mut)}
+.x{border:0;background:none;color:var(--brick);font-size:18px;line-height:1;width:28px;height:28px;margin-left:2px;border-radius:50%;cursor:pointer;vertical-align:middle}.x:hover{background:var(--soft)}
+.pc span .x{width:24px;height:24px;font-size:16px;margin:-4px -4px -4px 2px}
+.iw{display:flex;gap:4px;align-items:center}.iw .x{flex:none;width:40px;height:44px;border:1px solid var(--line);border-radius:6px}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--panel);border:1px dashed var(--line)}
 </style>
 <main class="band" style="padding-top:0"><div class="wrap">
@@ -242,7 +250,7 @@ function drawB(){
       <td>${k==='x'?'<span class="warn">⚠ belum ada</span>':k+s}</td>
       <td>${d?HARI[d.getDay()]+s:''}</td><td>${d?d.getDate()+s:''}</td><td>${d?BLN[d.getMonth()]+s:''}</td><td>${d?d.getFullYear()+s:''}</td>
       <td><div class="th">${thumbs(r.bon,r.id,'bon')}</div></td><td><div class="th">${thumbs(r.tf,r.id,'tf')}</div></td>
-      <td>${ro?'':`<button class="btn sm" data-eb="${esc(r.id)}">Ubah</button>`}</td></tr>`}).join('');
+      <td>${ro?'':`<div class="acts"><button class="btn sm" data-eb="${esc(r.id)}">Ubah</button><button class="btn sm del" data-db="${esc(r.id)}" aria-label="Hapus ${esc(r.nama)}">Hapus</button></div>`}</td></tr>`}).join('');
   }
   const sub=rows.reduce((a,r)=>a+totB(r),0);
   body+=`<tr class="ft"><td colspan="4">${f||q?'Jumlah (tersaring)':'Jumlah bahan'}</td><td class="num">${rp(sub)}</td><td colspan="8"></td></tr>`;
@@ -255,7 +263,7 @@ function drawB(){
       <div class="r1"><span class="no">${idx.get(r.id)}</span><span class="nm">${esc(r.nama)}</span><b>${rp(totB(r))}</b></div>
       <div class="r2">${rp(r.harga)} × ${esc(r.qty)} · ${d?`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${s}`:'<span class="warn">tanggal belum ada</span>'}</div>
       ${r.ket?`<div class="ket">${esc(r.ket)}</div>`:''}
-      <div class="r3"><div class="th">${thumbs(r.bon,r.id,'bon')}${thumbs(r.tf,r.id,'tf')}</div><span class="mut" style="font-size:13px">${nb||nt?`Bon ${nb} · Transfer ${nt}`:'Belum ada foto'}</span><span class="sp"></span>${ro?'':`<button class="lk" data-eb="${esc(r.id)}">Ubah / foto</button>`}</div></div>`}).join('')}</div>`:'')}).join('')+
+      <div class="r3"><div class="th">${thumbs(r.bon,r.id,'bon')}${thumbs(r.tf,r.id,'tf')}</div><span class="mut" style="font-size:13px">${nb||nt?`Bon ${nb} · Transfer ${nt}`:'Belum ada foto'}</span><span class="sp"></span>${ro?'':`<span class="ab"><button class="lk" data-eb="${esc(r.id)}">Ubah / foto</button><button class="lk del" data-db="${esc(r.id)}">Hapus</button></span>`}</div></div>`}).join('')}</div>`:'')}).join('')+
     `<div class="tot"><div class="r1"><span>${f||q?'Jumlah (tersaring)':'Total bahan'}</span><span>${rp(sub)}</span></div><div class="mut" style="font-size:13px">${rows.length} barang${nAs?' · tanda * = tanggal asumsi':''}</div></div>`;
 }
 const openSet=new Map();const isOpen=(k,def)=>openSet.has(k)?openSet.get(k):def;
@@ -332,7 +340,7 @@ function drawU(){
   let body='';
   for(const [k,g] of groups){
     body+=`<tr class="wk"><td colspan="2">Minggu ke-${k}</td>${W.map(w=>`<td class="num">${rp(sumCol(g,w))}</td>`).join('')}<td class="num">${rp(g.reduce((a,r)=>a+totU(r),0))}</td><td colspan="2"></td></tr>`;
-    body+=g.map(r=>{const d=pd(r.tanggal);return `<tr><td>${d?HARI[d.getDay()]:''}</td><td style="white-space:nowrap">${d?d.getDate()+' '+BLN[d.getMonth()].slice(0,3)+' '+d.getFullYear():''}</td>${W.map(w=>`<td class="num">${(r.gaji||{})[w]?rp(r.gaji[w]):'<span class="mut">–</span>'}</td>`).join('')}<td class="num"><b>${rp(totU(r))}</b></td><td class="ket">${esc(r.ket)}</td><td>${ro?'':`<button class="btn sm" data-eu="${esc(r.id)}">Ubah</button>`}</td></tr>`}).join('');
+    body+=g.map(r=>{const d=pd(r.tanggal);return `<tr><td>${d?HARI[d.getDay()]:''}</td><td style="white-space:nowrap">${d?d.getDate()+' '+BLN[d.getMonth()].slice(0,3)+' '+d.getFullYear():''}</td>${W.map(w=>`<td class="num">${(r.gaji||{})[w]?`${rp(r.gaji[w])}${ro?'':`<button class="x" data-dp="${esc(r.id)}" data-w="${esc(w)}" aria-label="Hapus upah ${esc(w)}" title="Hapus upah ${esc(w)} hari ini">×</button>`}`:'<span class="mut">–</span>'}</td>`).join('')}<td class="num"><b>${rp(totU(r))}</b></td><td class="ket">${esc(r.ket)}</td><td>${ro?'':`<div class="acts"><button class="btn sm" data-eu="${esc(r.id)}">Ubah</button><button class="btn sm del" data-du="${esc(r.id)}">Hapus hari</button></div>`}</td></tr>`}).join('');
   }
   body+=`<tr class="ft"><td colspan="2">${f?'Jumlah minggu ini':'Total upah'}</td>${W.map(w=>`<td class="num">${rp(sumCol(rows,w))}</td>`).join('')}<td class="num">${rp(rows.reduce((a,r)=>a+totU(r),0))}</td><td colspan="2"></td></tr>`;
   $('#tabU').innerHTML=head+'<tbody>'+body+'</tbody>';
@@ -341,7 +349,8 @@ function drawU(){
     return `<button class="wkh" data-wk="${key}" aria-expanded="${open}"><span class="t">Minggu ke-${k}<small>${g.length} hari kerja</small></span><b>${rp(g.reduce((a,r)=>a+totU(r),0))}</b><span class="ar">▾</span></button>`+
     (open?`<div class="its"><div class="it"><div class="pc">${W.filter(w=>sumCol(g,w)).map(w=>`<span>${esc(w)} <b>${rp(sumCol(g,w))}</b></span>`).join('')}</div></div>${g.map(r=>{const d=pd(r.tanggal);return `<div class="it">
       <div class="r1"><span class="nm">${d?`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)}`:''}</span><b>${rp(totU(r))}</b></div>
-      <div class="pc">${W.map(w=>(r.gaji||{})[w]?`<span>${esc(w)} ${sh(r.gaji[w])}</span>`:'').join('')}${ro?'':`<button class="lk" style="margin-left:auto;min-height:32px" data-eu="${esc(r.id)}">Ubah</button>`}</div>
+      <div class="pc">${W.map(w=>(r.gaji||{})[w]?`<span>${esc(w)} ${sh(r.gaji[w])}${ro?'':`<button class="x" data-dp="${esc(r.id)}" data-w="${esc(w)}" aria-label="Hapus upah ${esc(w)}">×</button>`}</span>`:'').join('')}</div>
+      ${ro?'':`<div class="r3"><span class="sp"></span><button class="lk" data-eu="${esc(r.id)}">Ubah</button><button class="lk del" data-du="${esc(r.id)}">Hapus hari</button></div>`}
       ${r.ket?`<div class="ket">${esc(r.ket)}</div>`:''}</div>`}).join('')}</div>`:'')}).join('')+
     `<div class="tot"><div class="r1"><span>${f?'Jumlah minggu ini':'Total upah'}</span><span>${rp(rows.reduce((a,r)=>a+totU(r),0))}</span></div><div class="pc">${W.map(w=>sumCol(rows,w)?`<span>${esc(w)} <b>${rp(sumCol(rows,w))}</b></span>`:'').join('')}</div></div>`;
 }
@@ -353,7 +362,7 @@ function openU(r){
   const W=workers();
   $('#formU').innerHTML=`<form class="card" id="fuF"><h2>${fu.id?'Ubah upah harian':'Tambah hari kerja'}</h2>
     <div class="g2"><label>Tanggal<input type="date" id="uTgl" required value="${esc(fu.tanggal)}" ${fu.id?'disabled':''}></label>
-    ${W.map((w,i)=>`<label>${esc(w)} (Rp)<input inputmode="numeric" data-w="${i}" value="${esc(fu.gaji[w]||'')}" placeholder="0 = tidak masuk"></label>`).join('')}</div>
+    ${W.map((w,i)=>`<label>${esc(w)} (Rp)<span class="iw"><input inputmode="numeric" data-w="${i}" value="${esc(fu.gaji[w]||'')}" placeholder="0 = tidak masuk"><button type="button" class="x" data-clr="${i}" aria-label="Kosongkan upah ${esc(w)}" title="Tidak masuk / hapus upah">×</button></span></label>`).join('')}</div>
     <label>Keterangan<input id="uKet" value="${esc(fu.ket)}"></label>
     <div class="row"><span>Jumlah hari ini</span><span class="live" id="uLive"></span></div>
     <div class="row"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" id="uBatal">Batal</button><span style="flex:1"></span>${fu.id?'<button class="btn" type="button" id="uDel">Hapus hari</button>':''}<span id="uMsg" class="warn"></span></div></form>`;
@@ -422,10 +431,35 @@ $('#csvU').addEventListener('click',()=>{const W=workers();const rows=[['Hari','
 function all(){drawSum();drawB();drawU()}
 all();fillSet();
 
+/* ---------- hapus cepat ---------- */
+let confirmFn=null;
+function askConfirm(title,body,yes,fn){confirmFn=fn;
+  $('#lb').innerHTML=`<div class="lb dlg"><div class="card" role="alertdialog" aria-modal="true" style="width:min(400px,92vw);color:var(--ink)"><h2>${esc(title)}</h2><p style="margin:0">${body}</p><div class="row"><button class="btn pri" id="cfY">${esc(yes)}</button><button class="btn" id="cfN">Batal</button><span id="cfM" class="warn"></span></div></div></div>`;
+  setTimeout(()=>$('#cfN')?.focus(),30)}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-db],[data-du],[data-dp],[data-clr],#cfY,#cfN');if(!t)return;
+  if(t.id==='cfN'){confirmFn=null;$('#lb').innerHTML='';return}
+  if(t.id==='cfY'){if(!confirmFn)return;t.disabled=true;$('#cfM').textContent='Menghapus…';try{await confirmFn();confirmFn=null;$('#lb').innerHTML=''}catch(err){t.disabled=false;$('#cfM').textContent=errMsg(err)}return}
+  if(t.dataset.clr!=null){const i=document.querySelector(`#fuF [data-w="${t.dataset.clr}"]`);if(i){i.value='';uLive()}return}
+  if(t.dataset.db){const r=B.find(x=>x.id===t.dataset.db);if(!r)return;const nf=(r.bon||[]).length+(r.tf||[]).length;
+    askConfirm('Hapus barang?',`<b>${esc(r.nama)}</b> · ${rp(totB(r))}${nf?`<br><span class="mut">${nf} foto bon/transfer ikut terhapus.</span>`:''}<br><span class="mut">Tidak bisa dibatalkan.</span>`,'Hapus barang',
+      async()=>{await api('save',{table:'bahan',op:'delete',id:r.id,files:[...(r.bon||[]),...(r.tf||[])]});if(fb&&fb.id===r.id){fb=null;renderFB()}reload('bahan')});return}
+  if(t.dataset.du){const r=U.find(x=>x.id===t.dataset.du);if(!r)return;const d=pd(r.tanggal);
+    askConfirm('Hapus upah satu hari?',`<b>${d?HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear():esc(r.tanggal)}</b> · ${rp(totU(r))}<br><span class="mut">Upah semua pegawai di hari ini terhapus.</span>`,'Hapus hari',
+      async()=>{await api('save',{table:'upah',op:'delete',id:r.id});if(fu&&fu.id===r.id){fu=null;$('#formU').innerHTML=''}reload('upah')});return}
+  if(t.dataset.dp){const r=U.find(x=>x.id===t.dataset.dp),w=t.dataset.w;if(!r||!(r.gaji||{})[w])return;const d=pd(r.tanggal);
+    askConfirm(`Hapus upah ${w}?`,`<b>${esc(w)}</b> · ${rp(r.gaji[w])}<br>${d?HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear():esc(r.tanggal)}<br><span class="mut">Upah pegawai lain di hari itu tetap.</span>`,'Hapus upah',
+      async()=>{const g={...r.gaji};delete g[w];
+        if(Object.keys(g).length)await api('save',{table:'upah',op:'upsert',row:{tanggal:r.tanggal,gaji:g,ket:r.ket}});
+        else await api('save',{table:'upah',op:'delete',id:r.id});
+        reload('upah')});return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&confirmFn){confirmFn=null;$('#lb').innerHTML=''}});
+
 /* ---------- PIN ---------- */
 function setRo(v){ro=v;$('#addB').hidden=$('#addU').hidden=$('#fab').hidden=v;$('#setF').querySelectorAll('input,button').forEach(x=>x.disabled=v);$('#pinBtn').textContent=v?'Masuk untuk mengubah':'Keluar (kunci)';if(fb)renderFB();all()}
 function openPin(msg){
-  $('#lb').innerHTML=`<div class="lb" style="place-items:center;display:grid"><form id="pinF" class="card" style="width:min(360px,92vw);color:var(--ink)"><h2>Masukkan PIN</h2><p class="mut" style="margin:0;font-size:14px">${esc(msg||'PIN dibutuhkan untuk menambah, mengubah, atau menghapus data.')}</p><input id="pinI" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" required><div class="row"><button class="btn pri" type="submit">Masuk</button><button class="btn" type="button" id="pinX">Batal</button><span id="pinM" class="warn"></span></div></form></div>`;
+  $('#lb').innerHTML=`<div class="lb dlg"><form id="pinF" class="card" style="width:min(360px,92vw);color:var(--ink)"><h2>Masukkan PIN</h2><p class="mut" style="margin:0;font-size:14px">${esc(msg||'PIN dibutuhkan untuk menambah, mengubah, atau menghapus data.')}</p><input id="pinI" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" required><div class="row"><button class="btn pri" type="submit">Masuk</button><button class="btn" type="button" id="pinX">Batal</button><span id="pinM" class="warn"></span></div></form></div>`;
   setTimeout(()=>$('#pinI')?.focus(),50);
 }
 $('#pinBtn').addEventListener('click',()=>{if(ro)openPin();else{PIN='';LS.set('rekap-pin',null);cancelB();fu=null;$('#formU').innerHTML='';setRo(true)}});
