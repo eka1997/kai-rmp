@@ -62,3 +62,8 @@ on conflict (id) do update set public = true;
 insert into public.config (id, modal, mulai, pekerja)
 values (1, 0, null, '[]'::jsonb)
 on conflict (id) do nothing;
+
+-- Izin akses tabel (project Supabase baru tidak selalu memberikannya otomatis)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.bahan, public.upah, public.config to anon, authenticated;
+grant all on public.bahan, public.upah, public.config to service_role;

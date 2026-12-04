@@ -442,7 +442,7 @@ async function reload(t){
     if(t==='upah'){const {data,error}=await SB.from('upah').select('*').order('tanggal');if(error)throw error;U=data.map(mapU);gotU=true}
     if(t==='config'){const {data,error}=await SB.from('config').select('*').eq('id',1).maybeSingle();if(error)throw error;if(data){cfg={modal:+data.modal||0,mulai:data.mulai||'',pekerja:data.pekerja||[]};fillSet()}}
     all();
-  }catch(e){$('#status').textContent='Gagal memuat data. Periksa koneksi.'}
+  }catch(e){console.error(e);$('#status').textContent='Gagal memuat data ('+t+'): '+String(e&&(e.message||e.code)||e).slice(0,140)}
 }
 const pend={};const soon=t=>{clearTimeout(pend[t]);pend[t]=setTimeout(()=>reload(t),250)};
 (async()=>{
