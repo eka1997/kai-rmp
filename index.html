@@ -38,11 +38,12 @@ pre,.scroll{overflow-x:auto}
 #status{font-size:14px}
 .sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--ink);background:var(--panel);margin-top:20px}
 .sum>div{padding:16px 18px;border-left:1px solid var(--line)}.sum>div:first-child{border-left:0}
-.sum b{display:block;font-size:clamp(19px,2.3vw,28px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum b{display:block;font-size:clamp(17px,1.75vw,25px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sum span{font-size:14px;color:var(--mut)}.sum .sisa{background:var(--ink);color:var(--bg)}.sum .sisa span{color:inherit;opacity:.75}
 .meter{display:flex;height:14px;background:var(--soft);border:1px solid var(--line);border-top:0}
 .meter i{display:block;height:100%}.mb{background:var(--brick)}.mu{background:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+@media(max-width:1100px){.sum{grid-template-columns:repeat(4,minmax(0,1fr))}.sum .sisa{grid-column:1/-1}.sum .sisa b{font-size:30px}}
 @media(max-width:860px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum>div{border-top:1px solid var(--line)}.sum>div:nth-child(odd){border-left:0}.sum .sisa{grid-column:1/-1}}
 </style>
 <header class="band"><div class="wrap">
