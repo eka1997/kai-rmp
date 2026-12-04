@@ -67,3 +67,6 @@ on conflict (id) do nothing;
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.bahan, public.upah, public.config to anon, authenticated;
 grant all on public.bahan, public.upah, public.config to service_role;
+
+-- Tanda "sudah dicek" per barang
+alter table public.bahan add column if not exists cek boolean not null default false;
