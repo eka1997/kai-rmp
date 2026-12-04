@@ -141,6 +141,7 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .mi .mx{width:40px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.mi .mx:disabled{opacity:.35;cursor:default}
 @media(max-width:700px){.mi{grid-template-columns:72px 96px minmax(0,1fr);gap:8px}.mi .mn{display:none}.mi .mnm{grid-column:1/-1}.mi .mt{grid-column:1/3;text-align:left;padding:0}.mi .mx{grid-column:3;justify-self:end;height:36px}}
 .g5{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}@media(max-width:700px){.g5{grid-template-columns:1fr 1fr}.g5 .gn{grid-column:1/-1}}
+.addrow{display:flex;justify-content:flex-end;margin:14px 0}.addrow .btn{min-width:200px}@media(max-width:760px){.addrow .btn{width:100%}}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
 .dt .acts .btn.sm{min-height:32px;padding:0 8px;font-size:13px}.dt td,.dt th{padding-left:6px;padding-right:6px}#tabB td:nth-child(3){min-width:140px}#tabB th{white-space:normal}
 th.ck,td.ck{width:44px;text-align:center;padding-left:6px;padding-right:0}
@@ -170,11 +171,11 @@ tr.cekd td{background:light-dark(#eef8f1,#14261b)}tr.cekd td:first-child{box-sha
       <select id="cB" aria-label="Filter cek"><option value="">Semua status</option><option value="0">Belum dicek</option><option value="1">Sudah dicek</option></select>
       <span class="sp"></span>
       <button class="btn dlbtn" id="dlB">⤓ Unduh PDF / Excel</button>
-      <button class="btn pri" id="addB">+ Tambah belanja</button>
     </div>
     <div id="noteB" class="note"></div>
-    <div id="formB"></div>
     <div class="scroll dt"><table id="tabB"></table></div><div class="ml" id="listB"></div>
+    <div class="addrow"><button class="btn pri" id="addB">+ Tambah belanja</button></div>
+    <div id="formB"></div>
   </section>
 
   <section id="v-upah" hidden>
@@ -349,7 +350,7 @@ function itemRows(){return fb.items.map((it,i)=>`<div class="mi" data-i="${i}">
     <div class="mt"><span>Total</span><b data-t="${i}">${rp(toN(it.harga)*toN(it.qty))}</b></div>
     <button type="button" class="x mx" data-rmi="${i}" aria-label="Hapus baris ${i+1}" title="Hapus baris"${fb.items.length<2?' disabled':''}>×</button></div>`).join('')}
 function renderFB(){
-  $('#fab').hidden=ro||!!fb;
+  $('#fab').hidden=ro||!!fb;$('#addB').hidden=ro||!!fb;
   if(!fb){$('#formB').innerHTML='';return}
   const up=(k,label)=>`<div class="up"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${label}</b>${!ro?`<label class="btn sm" style="display:inline-flex;align-items:center">Tambah foto<input type="file" accept="image/*,application/pdf" multiple hidden data-up="${k}"></label>`:'<span class="mut" style="font-size:13px">Masukkan PIN untuk mengunggah</span>'}</div>
     <div class="th">${fb[k].map((id,i)=>`<span class="pw">${isPdf(id)?'<span class="pf">PDF</span>':`<img alt="" src="${esc(purl(id))}">`}<button type="button" aria-label="Hapus foto" data-rm="${k}|${i}">×</button></span>`).join('')||'<span class="mut" style="font-size:13px">Belum ada foto.</span>'}</div></div>`;
