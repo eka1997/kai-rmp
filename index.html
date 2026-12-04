@@ -260,6 +260,8 @@ function drawSum(){
 /* ---------- bahan ---------- */
 const sortedB=()=>[...B].sort((a,b)=>(a.no||0)-(b.no||0));
 /* urutan Excel; barang tanpa tanggal memakai tanggal barang bertanggal di atasnya (asumsi) */
+/* urutan tampil: tanggal paling lama di atas, paling baru di bawah; tanggal sama → urutan input */
+const viewB=()=>{const a=effB().sort((x,y)=>{const p=x.eff||'9999',q=y.eff||'9999';return p<q?-1:p>q?1:x.no-y.no});a.forEach((r,i)=>r.urut=i+1);return a};
 const effB=()=>{let last='';return sortedB().map(r=>{if(r.tanggal)last=r.tanggal;return{...r,eff:r.tanggal||last,asumsi:!r.tanggal&&!!last}})};
 function weekOpts(sel,list,getDate,cur){
   const ws=[...new Set(list.map(r=>mingguKe(getDate(r))).filter(x=>x!=null))].sort((a,b)=>a-b);
@@ -271,12 +273,12 @@ const thumbs=(ids,rowId,kind)=>(ids||[]).map((id,i)=>`<span class="pf-w" data-lb
 const isPdf=id=>/\.pdf$/i.test(id);
 const aid=id=>id;
 function drawB(){
-  const all=effB();const idx=new Map(all.map((r,i)=>[r.id,i+1]));
+  const all=viewB();const idx=new Map(all.map(r=>[r.id,r.urut]));
   const cur=$('#fB').value;weekOpts($('#fB'),all,r=>r.eff,cur);
   const q=$('#qB').value.trim().toLowerCase(),f=$('#fB').value;
   let rows=all.filter(r=>(!q||String(r.nama).toLowerCase().includes(q))&&(!f||(f==='x'?!r.eff:String(mingguKe(r.eff))===f)));
   const nAs=all.filter(r=>r.asumsi).length,nX=all.filter(r=>!r.eff).length;
-  $('#noteB').innerHTML=(nAs?`<div>Tanggal bertanda <span class="as">*</span> pada ${nAs} barang adalah <b>asumsi</b>, diambil dari barang bertanggal di atasnya. Tekan <b>Ubah</b> untuk mengisi tanggal aslinya.</div>`:'')+(nX?`<div class="warn">⚠ ${nX} barang belum bisa ditentukan minggunya karena tidak ada barang bertanggal di atasnya. Isi tanggalnya lewat tombol Ubah.</div>`:'');
+  $('#noteB').innerHTML=(nAs?`<div>Tanggal bertanda <span class="as">*</span> pada ${nAs} barang adalah <b>asumsi</b>, diambil dari barang bertanggal sebelumnya sesuai urutan input. Tekan <b>Ubah</b> untuk mengisi tanggal aslinya.</div>`:'')+(nX?`<div class="warn">⚠ ${nX} barang belum bisa ditentukan minggunya karena tidak ada barang bertanggal di atasnya. Isi tanggalnya lewat tombol Ubah.</div>`:'');
   const head=`<thead><tr><th>No</th><th>Nama barang</th><th class="num">Harga satuan</th><th class="num">Qty</th><th class="num">Total harga</th><th>Minggu ke</th><th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Foto bon</th><th>Bukti transfer</th><th></th></tr></thead>`;
   if(!rows.length){const m=`<div class="empty">${gotB?(B.length?'Tidak ada yang cocok dengan pencarian.':'Belum ada belanja. Tekan “+”.'):'Memuat…'}</div>`;$('#tabB').innerHTML=head+`<tbody><tr><td colspan="13">${m}</td></tr></tbody>`;$('#listB').innerHTML=m;return}
   let body='';
@@ -467,7 +469,7 @@ const keyI=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 const openI=new Set();
 function groupI(){
   const m=new Map();
-  for(const r of effB()){const k=keyI(r.nama);if(!k)continue;
+  for(const r of viewB()){const k=keyI(r.nama);if(!k)continue;
     if(!m.has(k))m.set(k,{k,nama:r.nama.trim(),beli:[],qty:0,total:0,min:Infinity,max:-Infinity});
     const g=m.get(k);g.beli.push(r);g.qty+=+r.qty||0;g.total+=totB(r);if(+r.qty){g.min=Math.min(g.min,+r.harga||0);g.max=Math.max(g.max,+r.harga||0)}}
   return [...m.values()];
@@ -483,7 +485,7 @@ function drawI(){
   const det=g=>{let prev=null;const rows=[...g.beli].sort((a,b)=>(a.eff||'9')<(b.eff||'9')?-1:(a.eff||'9')>(b.eff||'9')?1:a.no-b.no);
     return `<div class="bi bh"><span>No</span><span>Tanggal</span><span class="num">Harga satuan</span><span>Perubahan</span><span class="num">Qty</span><span class="num">Total</span></div>`+rows.map(r=>{const d=pd(r.eff),h=+r.harga||0;
       const ch=prev==null?'<span class="cg mut">pertama</span>':h>prev?`<span class="cg naik">▲ naik ${rp(h-prev)}</span>`:h<prev?`<span class="cg turun">▼ turun ${rp(prev-h)}</span>`:'<span class="cg mut">= sama</span>';prev=h;
-      return `<div class="bi"><span class="mut">No ${r.no}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><b class="num hs">${rp(h)}</b>${ch}<span class="num">× ${fq(r.qty)}</span><span class="num">${rp(totB(r))}</span></div>`}).join('')};
+      return `<div class="bi"><span class="mut">No ${r.urut}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><b class="num hs">${rp(h)}</b>${ch}<span class="num">× ${fq(r.qty)}</span><span class="num">${rp(totB(r))}</span></div>`}).join('')};
   const head=`<thead><tr><th>No</th><th>Nama item</th><th class="num">Berapa kali dibeli</th><th class="num">Total kuantitas</th><th class="num">Harga satuan</th><th class="num">Total pembelian</th><th class="num">% dari bahan</th></tr></thead>`;
   const allTot=B.reduce((a,r)=>a+totB(r),0)||1;
   if(!gs.length){const m=`<div class="empty">${gotB?'Tidak ada item yang cocok.':'Memuat…'}</div>`;$('#tabI').innerHTML=head+`<tbody><tr><td colspan="7">${m}</td></tr></tbody>`;$('#listI').innerHTML=m;return}
@@ -538,7 +540,7 @@ function perMinggu(){const m=new Map();const add=(k,i,v)=>{if(!m.has(k))m.set(k,
 function itemDetail(g){let prev=null;return [...g.beli].sort((a,b)=>(a.eff||'9')<(b.eff||'9')?-1:(a.eff||'9')>(b.eff||'9')?1:a.no-b.no).map(r=>{const h=+r.harga||0;
   const ch=prev==null?['pertama',0]:h>prev?['naik',h-prev]:h<prev?['turun',prev-h]:['sama',0];prev=h;return {r,h,ch}})}
 function buildXlsx(){
-  const tb=B.reduce((a,r)=>a+totB(r),0),tu=U.reduce((a,r)=>a+totU(r),0),m=+cfg.modal||0,W=workers(),eb=effB(),gs=groupI().sort((a,b)=>a.k.localeCompare(b.k,'id'));
+  const tb=B.reduce((a,r)=>a+totB(r),0),tu=U.reduce((a,r)=>a+totU(r),0),m=+cfg.modal||0,W=workers(),eb=viewB(),gs=groupI().sort((a,b)=>a.k.localeCompare(b.k,'id'));
   const pm=perMinggu();
   const s1=[[{v:'Rekap Pengeluaran Proyek',s:5}],['Diunduh',tglS(today())],[],[T('Keterangan'),T('Jumlah (Rp)')],['Modal',M(m)],['Total bahan & material',M(tb)],['Total upah pegawai',M(tu)],[T('Total pengeluaran'),MT('B6+B7',tb+tu)],[T('Sisa modal'),MT('B5-B8',m-tb-tu)],[],
     [H('Minggu ke'),H('Bahan & material'),H('Upah pegawai'),H('Jumlah')],...pm.map(([k,v],i)=>[k==='x'?'Belum diketahui':k,M(v[0]),M(v[1]),{f:`B${12+i}+C${12+i}`,v:v[0]+v[1],s:2}]),
@@ -554,7 +556,7 @@ function buildXlsx(){
     ...gs.map((g,i)=>[i+1,g.nama,g.beli.length,g.qty,g.min===Infinity?'':M(g.min),g.max===-Infinity?'':M(g.max),M(g.total),{f:`G${i+2}/G${gs.length+2}`,v:tb?g.total/tb:0,s:6}]),
     [T(''),T(`Jumlah · ${gs.length} jenis item`),{f:`SUM(C2:C${gs.length+1})`,v:eb.length,s:4},{f:`SUM(D2:D${gs.length+1})`,v:gs.reduce((a,g)=>a+g.qty,0),s:4},T(''),T(''),MT(`SUM(G2:G${gs.length+1})`,tb)]];
   const s5=[[H('Nama item'),H('No belanja'),H('Tanggal'),H('Tanggal asumsi'),H('Harga satuan'),H('Perubahan'),H('Selisih (Rp)'),H('Qty'),H('Total')]];
-  for(const g of gs)for(const {r,h,ch} of itemDetail(g))s5.push([g.nama,r.no,tglS(r.eff)||'tanpa tanggal',r.asumsi?'Ya':'',M(h),ch[0],ch[1]?M(ch[0]==='turun'?-ch[1]:ch[1]):'',+r.qty||0,M(totB(r))]);
+  for(const g of gs)for(const {r,h,ch} of itemDetail(g))s5.push([g.nama,r.urut,tglS(r.eff)||'tanpa tanggal',r.asumsi?'Ya':'',M(h),ch[0],ch[1]?M(ch[0]==='turun'?-ch[1]:ch[1]):'',+r.qty||0,M(totB(r))]);
   return xlsx([
     {name:'Ringkasan',rows:s1,widths:[28,22,18,18]},
     {name:'Bahan & Material',rows:s2,widths:[6,32,15,8,16,11,10,9,12,8,14,28,40,40],freeze:1},
@@ -565,7 +567,7 @@ function buildXlsx(){
 function saveBlob(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 /* PDF lewat jendela cetak browser → "Simpan sebagai PDF" */
 function printHtml(which){
-  const tb=B.reduce((a,r)=>a+totB(r),0),tu=U.reduce((a,r)=>a+totU(r),0),m=+cfg.modal||0,W=workers(),eb=effB(),gs=groupI().sort((a,b)=>a.k.localeCompare(b.k,'id'));
+  const tb=B.reduce((a,r)=>a+totB(r),0),tu=U.reduce((a,r)=>a+totU(r),0),m=+cfg.modal||0,W=workers(),eb=viewB(),gs=groupI().sort((a,b)=>a.k.localeCompare(b.k,'id'));
   const tbl=(hd,rows,ft)=>`<table><thead><tr>${hd.map(x=>`<th${x[1]?' class="n"':''}>${esc(x[0])}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${ft?`<tfoot>${ft}</tfoot>`:''}</table>`;
   const td=(v,n,b)=>`<td${n?' class="n"':''}>${b?'<b>':''}${v}${b?'</b>':''}</td>`;
   const sec={};
@@ -573,7 +575,7 @@ function printHtml(which){
     <h3>Per minggu</h3>${tbl([['Minggu ke'],['Bahan & material',1],['Upah pegawai',1],['Jumlah',1]],perMinggu().map(([k,v])=>`<tr>${td(k==='x'?'Belum diketahui':k)}${td(rp(v[0]),1)}${td(rp(v[1]),1)}${td(rp(v[0]+v[1]),1,1)}</tr>`))}`;
   sec.bahan=`<h2>Bahan &amp; material</h2>${tbl([['No'],['Nama barang'],['Harga satuan',1],['Qty',1],['Total harga',1],['Minggu'],['Hari'],['Tgl'],['Bulan'],['Tahun'],['Foto']],
     eb.map((r,i)=>{const d=pd(r.eff),s=r.asumsi?'*':'';return `<tr>${td(i+1)}${td(esc(r.nama)+(r.ket?`<br><small>${esc(r.ket)}</small>`:''))}${td(rp(r.harga),1)}${td(fq(r.qty),1)}${td(rp(totB(r)),1,1)}${td(r.eff?mingguKe(r.eff)+s:'–')}${td(d?HARI[d.getDay()]+s:'')}${td(d?d.getDate()+s:'')}${td(d?BLN[d.getMonth()]+s:'')}${td(d?d.getFullYear()+s:'')}${td(`${(r.bon||[]).length?'Bon '+(r.bon||[]).length:''}${(r.tf||[]).length?' TF '+(r.tf||[]).length:''}`)}</tr>`}),
-    `<tr>${td('')}${td('Jumlah',0,1)}${td('')}${td('')}${td(rp(tb),1,1)}<td colspan="6"></td></tr>`)}<p class="nt">* tanggal asumsi, diambil dari barang bertanggal di atasnya.</p>`;
+    `<tr>${td('')}${td('Jumlah',0,1)}${td('')}${td('')}${td(rp(tb),1,1)}<td colspan="6"></td></tr>`)}<p class="nt">* tanggal asumsi, diambil dari barang bertanggal sebelumnya sesuai urutan input.</p>`;
   const us=[...U].sort((a,b)=>a.tanggal<b.tanggal?-1:1);
   sec.upah=`<h2>Upah pegawai</h2>${tbl([['Hari'],['Tanggal'],['Minggu'],...W.map(w=>[w,1]),['Jumlah',1],['Keterangan']],
     us.map(r=>{const d=pd(r.tanggal);return `<tr>${td(d?HARI[d.getDay()]:'')}${td(tglS(r.tanggal))}${td(mingguKe(r.tanggal))}${W.map(w=>td((r.gaji||{})[w]?rp(r.gaji[w]):'–',1)).join('')}${td(rp(totU(r)),1,1)}${td(esc(r.ket))}</tr>`}),
