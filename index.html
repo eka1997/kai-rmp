@@ -112,8 +112,10 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .ab{display:inline-flex;gap:4px;white-space:nowrap}
 .smo{display:none}@media(max-width:760px){.smo{display:inline}}
 .ir{cursor:pointer}.ir:hover td{background:var(--soft)}tr.idt td{background:var(--soft);padding-top:0}
-.bi{display:grid;grid-template-columns:70px minmax(0,1fr) auto 120px;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.bi:last-child{border-bottom:0}
-.it .idt{background:var(--soft);border-radius:6px;padding:4px 10px;margin-top:6px}.it .bi{grid-template-columns:52px minmax(0,1fr) auto;font-size:13px}.it .bi b{grid-column:1/-1;text-align:right}
+.bi{display:grid;grid-template-columns:64px 150px 120px minmax(0,1fr) 70px 120px;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.bi:last-child{border-bottom:0}
+.bi.bh{font-size:12px;color:var(--mut);padding-top:8px}.bi .hs{font-size:15px}
+.cg{font-size:13px;font-weight:600;white-space:nowrap}.cg.naik{color:var(--brick)}.cg.turun{color:light-dark(#1d7a46,#5fd08f)}
+.it .idt{background:var(--soft);border-radius:6px;padding:4px 10px;margin-top:6px}.it .bi{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px}.it .bi.bh{display:none}.it .bi>span:first-child{display:none}.it .bi .hs{text-align:right}.it .bi .cg{grid-column:1}.it .bi>span.num:nth-last-child(2){text-align:right}.it .bi>span.num:last-child{grid-column:1/-1;text-align:right;font-weight:600}
 .mb2{display:inline-block;width:60px;height:8px;background:var(--soft);border:1px solid var(--line);margin-right:8px;vertical-align:middle}.mb2 i{display:block;height:100%;background:var(--brick)}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .btn.del{border-color:var(--brick);color:var(--brick)}.lk.del{color:var(--mut)}
@@ -158,10 +160,10 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
     <div class="bar">
       <input type="search" id="qI" placeholder="Cari item…" aria-label="Cari item">
       <select id="sI" aria-label="Urutkan">
+        <option value="nama">Urut: nama A–Z</option>
         <option value="total">Urut: total pembelian terbesar</option>
         <option value="qty">Urut: kuantitas terbanyak</option>
         <option value="kali">Urut: paling sering dibeli</option>
-        <option value="nama">Urut: nama A–Z</option>
       </select>
       <span class="sp"></span>
       <button class="btn" id="csvI">Unduh CSV</button>
@@ -468,7 +470,10 @@ function drawI(){
   const cmp={total:(a,b)=>b.total-a.total,qty:(a,b)=>b.qty-a.qty,kali:(a,b)=>b.beli.length-a.beli.length||b.total-a.total,nama:(a,b)=>a.k.localeCompare(b.k,'id')}[s];
   gs.sort(cmp);
   const all_=groupI(),tot=gs.reduce((a,g)=>a+g.total,0),tq=gs.reduce((a,g)=>a+g.qty,0);
-  const det=g=>g.beli.map(r=>{const d=pd(r.eff);return `<div class="bi"><span class="mut">No ${r.no}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><span class="num">${fq(r.qty)} × ${rp(r.harga)}</span><b class="num">${rp(totB(r))}</b></div>`}).join('');
+  const det=g=>{let prev=null;const rows=[...g.beli].sort((a,b)=>(a.eff||'9')<(b.eff||'9')?-1:(a.eff||'9')>(b.eff||'9')?1:a.no-b.no);
+    return `<div class="bi bh"><span>No</span><span>Tanggal</span><span class="num">Harga satuan</span><span>Perubahan</span><span class="num">Qty</span><span class="num">Total</span></div>`+rows.map(r=>{const d=pd(r.eff),h=+r.harga||0;
+      const ch=prev==null?'<span class="cg mut">pertama</span>':h>prev?`<span class="cg naik">▲ naik ${rp(h-prev)}</span>`:h<prev?`<span class="cg turun">▼ turun ${rp(prev-h)}</span>`:'<span class="cg mut">= sama</span>';prev=h;
+      return `<div class="bi"><span class="mut">No ${r.no}</span><span>${d?`${HARI[d.getDay()].slice(0,3)}, ${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} ${d.getFullYear()}${r.asumsi?'<span class="as">*</span>':''}`:'tanpa tanggal'}</span><b class="num hs">${rp(h)}</b>${ch}<span class="num">× ${fq(r.qty)}</span><span class="num">${rp(totB(r))}</span></div>`}).join('')};
   const head=`<thead><tr><th>No</th><th>Nama item</th><th class="num">Berapa kali dibeli</th><th class="num">Total kuantitas</th><th class="num">Harga satuan</th><th class="num">Total pembelian</th><th class="num">% dari bahan</th></tr></thead>`;
   const allTot=B.reduce((a,r)=>a+totB(r),0)||1;
   if(!gs.length){const m=`<div class="empty">${gotB?'Tidak ada item yang cocok.':'Memuat…'}</div>`;$('#tabI').innerHTML=head+`<tbody><tr><td colspan="7">${m}</td></tr></tbody>`;$('#listI').innerHTML=m;return}
