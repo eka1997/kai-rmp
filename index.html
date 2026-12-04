@@ -133,6 +133,13 @@ tr.ft td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
  #printArea .pb{break-before:page}#printArea small{color:#555}#printArea .nt{font-size:8pt;color:#555}
  #printArea .up{color:#c8371e}#printArea .dn{color:#1d7a46}
 }
+.mis{display:grid;gap:8px}
+.mi{display:grid;grid-template-columns:28px minmax(0,2.4fr) minmax(0,1.2fr) 80px minmax(0,1fr) 40px;gap:10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.mi label{display:grid;gap:3px;font-size:13px;font-weight:600}.mi label span,.mi .mt span{font-size:12px;color:var(--mut);font-weight:600}
+.mi .mn{align-self:center;font-weight:700;color:var(--mut);text-align:center}
+.mi .mt{display:grid;gap:3px;text-align:right;padding-bottom:10px}.mi .mt b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mi .mx{width:40px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.mi .mx:disabled{opacity:.35;cursor:default}
+@media(max-width:700px){.mi{grid-template-columns:minmax(0,1fr) 80px;gap:8px}.mi .mn{display:none}.mi .mnm{grid-column:1/-1}.mi .mq{grid-column:2}.mi .mt{grid-column:1;text-align:left;padding:0}.mi .mx{grid-column:2;justify-self:end;height:36px}}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
 .dt .acts .btn.sm{min-height:32px;padding:0 8px;font-size:13px}.dt td,.dt th{padding-left:7px;padding-right:7px}#tabB td:nth-child(3){min-width:150px}
 th.ck,td.ck{width:44px;text-align:center;padding-left:6px;padding-right:0}
@@ -210,7 +217,7 @@ tr.cekd td{background:light-dark(#eef8f1,#14261b)}tr.cekd td:first-child{box-sha
 <style>
 .card{background:var(--panel);border:1px solid var(--ink);padding:18px;display:grid;gap:14px;margin-bottom:18px}
 .card label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.g3{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 @media(max-width:700px){.g3{grid-template-columns:1fr 1fr}.g3 label:first-child{grid-column:1/-1}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .live{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -323,31 +330,64 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ck]'
   try{await api('save',{table:'bahan',op:'cek',id:r.id,cek:v})}catch(err){r.cek=!v;drawB();$('#status').textContent='Gagal menyimpan tanda cek: '+errMsg(err)}finally{ckBusy.delete(r.id)}});
 const openSet=new Map();const isOpen=(k,def)=>openSet.has(k)?openSet.get(k):def;
 
-let fb=null; // form state bahan
+let fb=null; // form state bahan (tambah: banyak item; ubah: satu item)
+const emptyItem=()=>({nama:'',harga:'',qty:1});
 function openB(r){
-  fb=r?{...r,bon:[...(r.bon||[])],tf:[...(r.tf||[])],added:[]}:{id:null,nama:'',harga:'',qty:1,tanggal:today(),ket:'',bon:[],tf:[],added:[]};
+  fb=r?{...r,bon:[...(r.bon||[])],tf:[...(r.tf||[])],added:[]}:{id:null,items:[emptyItem(),emptyItem(),emptyItem()],tanggal:today(),ket:'',bon:[],tf:[],added:[]};
   renderFB();$('#formB').scrollIntoView({block:'start',behavior:'smooth'});
 }
+function itemRows(){return fb.items.map((it,i)=>`<div class="mi" data-i="${i}">
+    <span class="mn">${i+1}</span>
+    <label class="mnm"><span>Nama barang</span><input data-f="nama" value="${esc(it.nama)}" placeholder="mis. Semen Tiga Roda" autocomplete="off" list="dlNama"></label>
+    <label><span>Harga satuan (Rp)</span><input data-f="harga" inputmode="numeric" value="${esc(it.harga)}" placeholder="0"></label>
+    <label class="mq"><span>Qty</span><input data-f="qty" inputmode="decimal" value="${esc(it.qty)}"></label>
+    <div class="mt"><span>Total</span><b data-t="${i}">${rp(toN(it.harga)*toN(it.qty))}</b></div>
+    <button type="button" class="x mx" data-rmi="${i}" aria-label="Hapus baris ${i+1}" title="Hapus baris"${fb.items.length<2?' disabled':''}>×</button></div>`).join('')}
 function renderFB(){
+  $('#fab').hidden=ro||!!fb;
   if(!fb){$('#formB').innerHTML='';return}
   const up=(k,label)=>`<div class="up"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${label}</b>${!ro?`<label class="btn sm" style="display:inline-flex;align-items:center">Tambah foto<input type="file" accept="image/*,application/pdf" multiple hidden data-up="${k}"></label>`:'<span class="mut" style="font-size:13px">Masukkan PIN untuk mengunggah</span>'}</div>
     <div class="th">${fb[k].map((id,i)=>`<span class="pw">${isPdf(id)?'<span class="pf">PDF</span>':`<img alt="" src="${esc(purl(id))}">`}<button type="button" aria-label="Hapus foto" data-rm="${k}|${i}">×</button></span>`).join('')||'<span class="mut" style="font-size:13px">Belum ada foto.</span>'}</div></div>`;
+  const multi=!fb.id;
+  const names=[...new Set(B.map(r=>String(r.nama).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
   $('#formB').innerHTML=`<form class="card" id="fbF">
-    <h2>${fb.id?'Ubah belanja':'Tambah belanja'}</h2>
-    <div class="g3"><label>Nama barang<input id="bNama" required value="${esc(fb.nama)}"></label>
+    <h2>${multi?'Tambah belanja':'Ubah belanja'}</h2>
+    ${multi?`<div class="g2"><label>Tanggal belanja<input id="bTgl" type="date" value="${esc(fb.tanggal)}"></label><label>Keterangan (opsional, untuk semua item)<input id="bKet" value="${esc(fb.ket)}" placeholder="mis. Toko Bangunan Jaya"></label></div>
+      <div class="mis" id="bItems">${itemRows()}</div>
+      <datalist id="dlNama">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+      <div class="row"><button type="button" class="btn" id="bAddRow">+ Tambah item</button><span class="mut" style="font-size:13px">Tekan Enter di kolom Qty untuk menambah baris baru.</span></div>`
+    :`<div class="g3"><label>Nama barang<input id="bNama" required value="${esc(fb.nama)}"></label>
       <label>Harga satuan (Rp)<input id="bHarga" inputmode="numeric" required value="${esc(fb.harga)}"></label>
       <label>Qty<input id="bQty" inputmode="decimal" value="${esc(fb.qty)}"></label>
       <label>Tanggal<input id="bTgl" type="date" value="${esc(fb.tanggal)}"></label></div>
-    <label>Keterangan (opsional)<input id="bKet" value="${esc(fb.ket)}"></label>
+    <label>Keterangan (opsional)<input id="bKet" value="${esc(fb.ket)}"></label>`}
     <div class="row mut" id="bInfo"></div>
     <div class="g2">${up('bon','Foto bon / nota')}${up('tf','Foto bukti transfer')}</div>
-    <div class="row"><button class="btn pri" type="submit">Simpan</button><button class="btn" type="button" id="bBatal">Batal</button><span class="sp" style="flex:1"></span>${fb.id?'<button class="btn" type="button" id="bDel">Hapus baris</button>':''}<span id="bMsg" class="warn"></span></div>
+    ${multi?'<p class="mut" style="margin:0;font-size:13px">Foto bon dan bukti transfer dipakai bersama oleh semua item di belanja ini.</p>':''}
+    <div class="row"><button class="btn pri" type="submit">${multi?'Simpan semua':'Simpan'}</button><button class="btn" type="button" id="bBatal">Batal</button><span class="sp" style="flex:1"></span>${fb.id?'<button class="btn" type="button" id="bDel">Hapus baris</button>':''}<span id="bMsg" class="warn"></span></div>
   </form>`;
   bInfo();
 }
-function readFB(){if(!fb)return;fb.nama=$('#bNama').value;fb.harga=$('#bHarga').value;fb.qty=$('#bQty').value;fb.tanggal=$('#bTgl').value;fb.ket=$('#bKet').value}
-function bInfo(){const h=toN($('#bHarga').value),q=toN($('#bQty').value),t=$('#bTgl').value,d=pd(t),w=mingguKe(t);
-  $('#bInfo').innerHTML=`<span>Total harga</span><span class="live" style="color:var(--ink)">${rp(h*q)}</span><span>${d?`· Minggu ke-${w} · ${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`:'· tanpa tanggal'}</span>`}
+function readFB(){if(!fb)return;fb.tanggal=$('#bTgl').value;fb.ket=$('#bKet').value;
+  if(fb.id){fb.nama=$('#bNama').value;fb.harga=$('#bHarga').value;fb.qty=$('#bQty').value;return}
+  document.querySelectorAll('#bItems .mi').forEach(el=>{const it=fb.items[+el.dataset.i];if(!it)return;el.querySelectorAll('[data-f]').forEach(i=>it[i.dataset.f]=i.value)})}
+const filledItems=()=>fb.items.filter(it=>String(it.nama).trim()||toN(it.harga));
+function bInfo(){const t=$('#bTgl').value,d=pd(t),w=mingguKe(t);let tot,cnt='';
+  if(fb.id)tot=toN($('#bHarga').value)*toN($('#bQty').value);
+  else{readFB();const f=filledItems();tot=f.reduce((a,it)=>a+toN(it.harga)*toN(it.qty),0);cnt=`${f.length} item · `;
+    fb.items.forEach((it,i)=>{const b=document.querySelector(`[data-t="${i}"]`);if(b)b.textContent=rp(toN(it.harga)*toN(it.qty))})}
+  $('#bInfo').innerHTML=`<span>${fb.id?'Total harga':'Total belanja'}</span><span class="live" style="color:var(--ink)">${rp(tot)}</span><span>· ${cnt}${d?`Minggu ke-${w} · ${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`:'tanpa tanggal'}</span>`}
+function addItemRow(focus){readFB();fb.items.push(emptyItem());renderFB();if(focus){const ins=document.querySelectorAll('#bItems [data-f="nama"]');ins[ins.length-1]?.focus()}}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#bAddRow')){addItemRow(true);return}
+  const x=e.target.closest('[data-rmi]');if(x&&fb&&!fb.id&&fb.items.length>1){readFB();fb.items.splice(+x.dataset.rmi,1);renderFB()}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest?.('#bItems'))return;e.preventDefault();
+  const f=e.target.dataset.f,row=e.target.closest('.mi'),i=+row.dataset.i;
+  if(f==='nama')row.querySelector('[data-f="harga"]').focus();else if(f==='harga')row.querySelector('[data-f="qty"]').focus();
+  else{if(i===fb.items.length-1)addItemRow(true);else document.querySelectorAll('#bItems [data-f="nama"]')[i+1]?.focus()}});
+/* file yang masih dipakai barang lain tidak ikut dihapus */
+const orphanFiles=(paths,exceptIds=[])=>{const used=new Set();for(const r of B)if(!exceptIds.includes(r.id))for(const p of [...(r.bon||[]),...(r.tf||[])])used.add(p);return [...new Set(paths)].filter(p=>!used.has(p))};
 
 async function shrink(file){
   if(!file.type.startsWith('image/')||file.type==='image/gif')return file;
@@ -365,12 +405,20 @@ async function doUpload(kind,files){
 }
 async function saveB(e){
   e.preventDefault();readFB();
-  const data={nama:fb.nama.trim(),harga:toN(fb.harga),qty:toN(fb.qty),tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf};
+  if(!fb.id){
+    const f=filledItems();
+    if(!f.length){$('#bMsg').textContent='Isi minimal satu item.';return}
+    const bad=f.findIndex(it=>!String(it.nama).trim());if(bad>=0){$('#bMsg').textContent=`Nama barang di baris ${fb.items.indexOf(f[bad])+1} belum diisi.`;return}
+    let no=B.reduce((a,r)=>Math.max(a,r.no||0),0);
+    const rows=f.map(it=>({nama:String(it.nama).trim(),harga:toN(it.harga),qty:toN(it.qty),tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf,no:++no}));
+    try{$('#bMsg').textContent=`Menyimpan ${rows.length} item…`;await api('save',{table:'bahan',op:'insert',rows});fb=null;renderFB();reload('bahan')}catch(err){$('#bMsg').textContent=errMsg(err)}
+    return;
+  }
+  const data={id:fb.id,nama:fb.nama.trim(),harga:toN(fb.harga),qty:toN(fb.qty),tanggal:fb.tanggal||'',ket:fb.ket.trim(),bon:fb.bon,tf:fb.tf};
   if(!data.nama){$('#bMsg').textContent='Nama barang wajib diisi.';return}
   try{
-    let files=[];
-    if(fb.id){const old=B.find(r=>r.id===fb.id);data.id=fb.id;data.no=old?.no||0;files=[...(old?.bon||[]),...(old?.tf||[])].filter(x=>!data.bon.includes(x)&&!data.tf.includes(x))}
-    else data.no=B.reduce((a,r)=>Math.max(a,r.no||0),0)+1;
+    const old=B.find(r=>r.id===fb.id);data.no=old?.no||0;
+    const files=orphanFiles([...(old?.bon||[]),...(old?.tf||[])].filter(x=>!data.bon.includes(x)&&!data.tf.includes(x)),[fb.id]);
     $('#bMsg').textContent='Menyimpan…';await api('save',{table:'bahan',op:'upsert',row:data,files});
     fb=null;renderFB();reload('bahan');
   }catch(err){$('#bMsg').textContent=errMsg(err)}
@@ -379,7 +427,7 @@ function cancelB(){if(fb&&fb.added.length)api('save',{op:'rmfiles',files:fb.adde
 let delArm=0;
 async function delB(btn){
   if(Date.now()-delArm>4000){delArm=Date.now();btn.textContent='Yakin? Tekan lagi';return}
-  try{const old=B.find(r=>r.id===fb.id);await api('save',{table:'bahan',op:'delete',id:fb.id,files:[...(old?.bon||[]),...(old?.tf||[]),...fb.bon,...fb.tf]});fb=null;renderFB();reload('bahan')}catch(e){$('#bMsg').textContent=errMsg(e)}
+  try{const old=B.find(r=>r.id===fb.id);await api('save',{table:'bahan',op:'delete',id:fb.id,files:orphanFiles([...(old?.bon||[]),...(old?.tf||[]),...fb.bon,...fb.tf],[fb.id])});fb=null;renderFB();reload('bahan')}catch(e){$('#bMsg').textContent=errMsg(e)}
 }
 
 /* ---------- upah ---------- */
@@ -641,9 +689,9 @@ document.addEventListener('click',async e=>{
   if(t.id==='cfN'){confirmFn=null;$('#lb').innerHTML='';return}
   if(t.id==='cfY'){if(!confirmFn)return;t.disabled=true;$('#cfM').textContent='Menghapus…';try{await confirmFn();confirmFn=null;$('#lb').innerHTML=''}catch(err){t.disabled=false;$('#cfM').textContent=errMsg(err)}return}
   if(t.dataset.clr!=null){const i=document.querySelector(`#fuF [data-w="${t.dataset.clr}"]`);if(i){i.value='';uLive()}return}
-  if(t.dataset.db){const r=B.find(x=>x.id===t.dataset.db);if(!r)return;const nf=(r.bon||[]).length+(r.tf||[]).length;
+  if(t.dataset.db){const r=B.find(x=>x.id===t.dataset.db);if(!r)return;const nf=orphanFiles([...(r.bon||[]),...(r.tf||[])],[r.id]).length;
     askConfirm('Hapus barang?',`<b>${esc(r.nama)}</b> · ${rp(totB(r))}${nf?`<br><span class="mut">${nf} foto bon/transfer ikut terhapus.</span>`:''}<br><span class="mut">Tidak bisa dibatalkan.</span>`,'Hapus barang',
-      async()=>{await api('save',{table:'bahan',op:'delete',id:r.id,files:[...(r.bon||[]),...(r.tf||[])]});if(fb&&fb.id===r.id){fb=null;renderFB()}reload('bahan')});return}
+      async()=>{await api('save',{table:'bahan',op:'delete',id:r.id,files:orphanFiles([...(r.bon||[]),...(r.tf||[])],[r.id])});if(fb&&fb.id===r.id){fb=null;renderFB()}reload('bahan')});return}
   if(t.dataset.du){const r=U.find(x=>x.id===t.dataset.du);if(!r)return;const d=pd(r.tanggal);
     askConfirm('Hapus upah satu hari?',`<b>${d?HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear():esc(r.tanggal)}</b> · ${rp(totU(r))}<br><span class="mut">Upah semua pegawai di hari ini terhapus.</span>`,'Hapus hari',
       async()=>{await api('save',{table:'upah',op:'delete',id:r.id});if(fu&&fu.id===r.id){fu=null;$('#formU').innerHTML=''}reload('upah')});return}

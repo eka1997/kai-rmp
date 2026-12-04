@@ -65,6 +65,17 @@ export default async function handler(req, res) {
     const T = TABLES[table];
     if (!T) return res.status(400).json({ error: 'Tabel tidak dikenal' });
 
+    if (op === 'insert' && table === 'bahan') {
+      const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 100).map((r) => { const c = T.clean(r); delete c.id; return c; });
+      if (!rows.length) return res.status(400).json({ error: 'Tidak ada item' });
+      await sb('/rest/v1/bahan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(rows),
+      });
+      return res.status(200).json({ ok: true, count: rows.length });
+    }
+
     if (op === 'upsert') {
       const row = T.clean(body.row || {});
       const r = await sb(`/rest/v1/${table}?on_conflict=${T.pk}`, {
