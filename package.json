@@ -1,0 +1,7 @@
+{
+  "name": "kai-rmp",
+  "private": true,
+  "type": "module",
+  "description": "Rekap pengeluaran proyek: bahan & material dan upah pegawai, real-time dengan Supabase.",
+  "engines": { "node": ">=18" }
+}

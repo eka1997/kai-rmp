@@ -1,0 +1,82 @@
+// All writes go through here, after the PIN check, using the service-role key.
+import { checkPin, requirePost, sb, removeFiles, fail } from './_lib.js';
+
+const str = (v, max) => String(v ?? '').slice(0, max);
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+const paths = (a) => (Array.isArray(a) ? a.filter((p) => typeof p === 'string' && /^(bon|tf)\/[\w\-./]+$/.test(p) && !p.includes('..')).slice(0, 30) : []);
+const uuid = (v) => (/^[0-9a-f-]{36}$/i.test(String(v || '')) ? String(v) : null);
+
+const TABLES = {
+  bahan: {
+    pk: 'id',
+    clean: (r) => {
+      const o = {
+        no: Math.trunc(num(r.no)), nama: str(r.nama, 200).trim(), harga: num(r.harga), qty: num(r.qty),
+        tanggal: date(r.tanggal), ket: str(r.ket, 500), bon: paths(r.bon), tf: paths(r.tf),
+      };
+      if (uuid(r.id)) o.id = r.id;
+      if (!o.nama) throw Object.assign(new Error('Nama barang wajib diisi'), { status: 400 });
+      return o;
+    },
+    key: (id) => uuid(id),
+  },
+  upah: {
+    pk: 'tanggal',
+    clean: (r) => {
+      const t = date(r.tanggal);
+      if (!t) throw Object.assign(new Error('Tanggal wajib diisi'), { status: 400 });
+      const gaji = {};
+      for (const [k, v] of Object.entries(r.gaji || {}).slice(0, 30)) { const n = num(v); if (n) gaji[str(k, 60)] = n; }
+      return { tanggal: t, gaji, ket: str(r.ket, 500) };
+    },
+    key: (id) => date(id),
+  },
+  config: {
+    pk: 'id',
+    clean: (r) => ({
+      id: 1, modal: num(r.modal), mulai: date(r.mulai),
+      pekerja: Array.isArray(r.pekerja) ? r.pekerja.map((p) => str(p, 60).trim()).filter(Boolean).slice(0, 30) : [],
+    }),
+    key: () => 1,
+  },
+};
+
+export default async function handler(req, res) {
+  if (!requirePost(req, res)) return;
+  if (!checkPin(req, res)) return;
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const { table, op } = body;
+
+    if (op === 'rmfiles') { await removeFiles(body.files); return res.status(200).json({ ok: true }); }
+
+    const T = TABLES[table];
+    if (!T) return res.status(400).json({ error: 'Tabel tidak dikenal' });
+
+    if (op === 'upsert') {
+      const row = T.clean(body.row || {});
+      const r = await sb(`/rest/v1/${table}?on_conflict=${T.pk}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(row),
+      });
+      const saved = await r.json();
+      if (table === 'bahan') await removeFiles(body.files).catch((e) => console.error(e));
+      return res.status(200).json({ ok: true, row: saved[0] });
+    }
+
+    if (op === 'delete') {
+      const id = T.key(body.id);
+      if (id == null) return res.status(400).json({ error: 'ID tidak valid' });
+      await sb(`/rest/v1/${table}?${T.pk}=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (table === 'bahan') await removeFiles(body.files).catch((e) => console.error(e));
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(400).json({ error: 'Operasi tidak dikenal' });
+  } catch (e) {
+    if (e.status === 400) return res.status(400).json({ error: e.message });
+    return fail(res, e);
+  }
+}
