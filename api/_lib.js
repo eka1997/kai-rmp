@@ -5,7 +5,7 @@ export const env = () => ({
   url: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
   anon: process.env.SUPABASE_ANON_KEY || '',
   service: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-  pin: process.env.APP_PIN || '',
+  pin: String(process.env.APP_PIN || '').trim().replace(/^["']|["']$/g, '').trim(),
 });
 
 export const BUCKET = 'bukti';
@@ -20,7 +20,7 @@ export function checkPin(req, res) {
   const ip = ipOf(req);
   const f = fails.get(ip);
   if (f && f.n >= 8 && Date.now() - f.t < 10 * 60 * 1000) { res.status(429).json({ error: 'Terlalu banyak percobaan' }); return false; }
-  const given = String(req.headers['x-pin'] || '');
+  const given = String(req.headers['x-pin'] || '').trim();
   const a = crypto.createHash('sha256').update(given).digest();
   const b = crypto.createHash('sha256').update(pin).digest();
   if (!given || !crypto.timingSafeEqual(a, b)) {

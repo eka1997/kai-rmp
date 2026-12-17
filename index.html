@@ -733,7 +733,7 @@ function openPin(msg){
 }
 $('#pinBtn').addEventListener('click',()=>{if(ro)openPin();else{PIN='';LS.set('rekap-pin',null);cancelB();fu=null;$('#formU').innerHTML='';setRo(true)}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='pinF')return;e.preventDefault();const v=$('#pinI').value.trim();$('#pinM').textContent='Memeriksa…';
-  try{const r=await fetch('/api/pin',{method:'POST',headers:{'x-pin':v}});if(r.ok){PIN=v;LS.set('rekap-pin',v);$('#lb').innerHTML='';setRo(false)}else $('#pinM').textContent=r.status===429?'Terlalu banyak percobaan, tunggu sebentar.':'PIN salah.'}catch(err){$('#pinM').textContent='Tidak bisa terhubung.'}});
+  try{const r=await fetch('/api/pin',{method:'POST',headers:{'x-pin':v}});if(r.ok){PIN=v;LS.set('rekap-pin',v);$('#lb').innerHTML='';setRo(false)}else{let j={};try{j=await r.json()}catch(_){}$('#pinM').textContent=r.status===429?'Terlalu banyak percobaan. Tunggu 10 menit lalu coba lagi.':r.status===401?'PIN salah.':r.status===500?'Server: '+(j.error||'PIN belum diatur')+'. Cek APP_PIN di Vercel lalu Redeploy.':'Gagal ('+r.status+'). Coba lagi.'}}catch(err){$('#pinM').textContent='Tidak bisa terhubung.'}});
 document.addEventListener('click',e=>{if(e.target.id==='pinX')$('#lb').innerHTML=''});
 
 /* ---------- data (Supabase, real-time) ---------- */
