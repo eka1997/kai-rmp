@@ -73,3 +73,6 @@ alter table public.bahan add column if not exists cek boolean not null default f
 
 -- Satuan barang (pak, unit, pcs, paket, m', m2, ls, rit)
 alter table public.bahan add column if not exists satuan text not null default '';
+
+-- Tanda "sudah dicek" per hari upah
+alter table public.upah add column if not exists cek boolean not null default false;

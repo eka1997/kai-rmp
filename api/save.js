@@ -63,10 +63,10 @@ export default async function handler(req, res) {
 
     if (op === 'rmfiles') { await removeFiles(body.files); return res.status(200).json({ ok: true }); }
 
-    if (op === 'cek' && table === 'bahan') {
-      const id = uuid(body.id);
+    if (op === 'cek' && (table === 'bahan' || table === 'upah')) {
+      const id = table === 'bahan' ? uuid(body.id) : date(body.id);
       if (!id) return res.status(400).json({ error: 'ID tidak valid' });
-      await sb(`/rest/v1/bahan?id=eq.${id}`, {
+      await sb(`/rest/v1/${table}?${table === 'bahan' ? 'id' : 'tanggal'}=eq.${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ cek: !!body.cek }),
