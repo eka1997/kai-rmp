@@ -149,7 +149,7 @@ th.ck,td.ck{width:44px;text-align:center;padding-left:6px;padding-right:0}
 span.cb{cursor:default}.cb.on{background:#1d9a52;border-color:#1d9a52}button.cb:hover{border-color:#1d9a52}
 tr.cekd td{background:light-dark(#eef8f1,#14261b)}tr.cekd td:first-child{box-shadow:inset 5px 0 0 #1d9a52}
 .it.cekd{background:light-dark(#eef8f1,#14261b);box-shadow:inset 5px 0 0 #1d9a52}.it .r1 .cb{flex:none;align-self:center;margin-right:2px}
-.ckn{display:flex;align-items:center;gap:6px}.ckd{display:inline-block;width:12px;height:12px;border-radius:3px;background:#1d9a52}
+.ckn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bk{display:inline-flex;gap:6px;margin-left:8px;flex-wrap:wrap}.btn.ok{border-color:#1d9a52;color:#1d9a52}.ckd{display:inline-block;width:12px;height:12px;border-radius:3px;background:#1d9a52}
 .btn.del{border-color:var(--brick);color:var(--brick)}.lk.del{color:var(--mut)}
 .x{border:0;background:none;color:var(--brick);font-size:18px;line-height:1;width:28px;height:28px;margin-left:2px;border-radius:50%;cursor:pointer;vertical-align:middle}.x:hover{background:var(--soft)}
 .pc span .x{width:24px;height:24px;font-size:16px;margin:-4px -4px -4px 2px}
@@ -297,7 +297,7 @@ function drawB(){
   const q=$('#qB').value.trim().toLowerCase(),f=$('#fB').value,c=$('#cB').value;
   let rows=all.filter(r=>(!q||String(r.nama).toLowerCase().includes(q))&&(!f||(f==='x'?!r.eff:String(mingguKe(r.eff))===f))&&(!c||String(+!!r.cek)===c));
   const nAs=all.filter(r=>r.asumsi).length,nX=all.filter(r=>!r.eff).length,nC=all.filter(r=>r.cek).length;
-  $('#noteB').innerHTML=`<div class="ckn"><span class="ckd"></span><b>${nC}</b> dari ${all.length} barang sudah dicek${ro?'':' · ketuk kotak di kiri untuk menandai'}</div>`+(nAs?`<div>Tanggal bertanda <span class="as">*</span> pada ${nAs} barang adalah <b>asumsi</b>, diambil dari barang bertanggal sebelumnya sesuai urutan input. Tekan <b>Ubah</b> untuk mengisi tanggal aslinya.</div>`:'')+(nX?`<div class="warn">⚠ ${nX} barang belum bisa ditentukan minggunya karena tidak ada barang bertanggal di atasnya. Isi tanggalnya lewat tombol Ubah.</div>`:'');
+  $('#noteB').innerHTML=`<div class="ckn"><span class="ckd"></span><b>${nC}</b> dari ${all.length} barang sudah dicek${ro?'':' · ketuk kotak di kiri untuk menandai'}${bulkBtns('b',rows,f||q||c)}</div>`+(nAs?`<div>Tanggal bertanda <span class="as">*</span> pada ${nAs} barang adalah <b>asumsi</b>, diambil dari barang bertanggal sebelumnya sesuai urutan input. Tekan <b>Ubah</b> untuk mengisi tanggal aslinya.</div>`:'')+(nX?`<div class="warn">⚠ ${nX} barang belum bisa ditentukan minggunya karena tidak ada barang bertanggal di atasnya. Isi tanggalnya lewat tombol Ubah.</div>`:'');
   const head=`<thead><tr><th class="ck" title="Sudah dicek">Cek</th><th>No</th><th>Nama barang</th><th class="num">Qty</th><th>Satuan</th><th class="num">Harga satuan</th><th class="num">Total harga</th><th>Minggu ke</th><th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Foto bon</th><th>Bukti transfer</th><th></th></tr></thead>`;
   if(!rows.length){const m=`<div class="empty">${gotB?(B.length?'Tidak ada yang cocok dengan pencarian.':'Belum ada belanja. Tekan “+”.'):'Memuat…'}</div>`;$('#tabB').innerHTML=head+`<tbody><tr><td colspan="15">${m}</td></tr></tbody>`;$('#listB').innerHTML=m;return}
   let body='';
@@ -334,6 +334,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ck]'
   const [kind,id]=t.dataset.ck.split(/\|(.*)/s);const list=kind==='u'?U:B,draw=kind==='u'?drawU:drawB;const r=list.find(x=>x.id===id);if(!r)return;
   const v=!r.cek,key=t.dataset.ck;ckBusy.add(key);r.cek=v;draw();
   try{await api('save',{table:kind==='u'?'upah':'bahan',op:'cek',id,cek:v})}catch(err){r.cek=!v;draw();$('#status').textContent='Gagal menyimpan tanda cek: '+errMsg(err)}finally{ckBusy.delete(key)}});
+const bulkRows={b:[],u:[]};
+function bulkBtns(kind,rows,filtered){bulkRows[kind]=rows;if(ro||!rows.length)return '';
+  const un=rows.filter(r=>!r.cek).length,on=rows.length-un,lbl=filtered?' (yang tampil)':'';
+  return `<span class="bk">${un?`<button class="btn sm ok" data-bulk="${kind}|1">✓ Ceklis semua${lbl}</button>`:''}${on?`<button class="btn sm" data-bulk="${kind}|0">Hapus semua ceklis${lbl}</button>`:''}</span>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bulk]');if(!t)return;
+  const [kind,v]=t.dataset.bulk.split('|'),val=v==='1',rows=bulkRows[kind].filter(r=>!!r.cek!==val);if(!rows.length)return;
+  const what=kind==='u'?'hari kerja':'barang';
+  askConfirm(val?'Ceklis semua?':'Hapus semua ceklis?',`${rows.length} ${what} akan ${val?'ditandai <b>sudah dicek</b>':'dikembalikan ke <b>belum dicek</b>'}.`,val?'Ceklis semua':'Hapus ceklis',
+    async()=>{const ids=rows.map(r=>r.id);await api('save',{table:kind==='u'?'upah':'bahan',op:'cekmany',ids,cek:val});const src=kind==='u'?U:B;for(const r of rows){const o=src.find(x=>x.id===r.id);if(o)o.cek=val}kind==='u'?drawU():drawB();reload(kind==='u'?'upah':'bahan')})});
 const openSet=new Map();const isOpen=(k,def)=>openSet.has(k)?openSet.get(k):def;
 
 let fb=null; // form state bahan (tambah: banyak item; ubah: satu item)
@@ -446,7 +455,7 @@ const workers=()=>{const s=[...cfg.pekerja];for(const r of U)for(const k of Obje
 function drawU(){
   const cur=$('#fU').value;weekOpts($('#fU'),U,r=>r.tanggal,cur);const f=$('#fU').value;
   const W=workers(),c=$('#cU').value;const rows=[...U].sort((a,b)=>a.tanggal<b.tanggal?-1:1).filter(r=>(!f||String(mingguKe(r.tanggal))===f)&&(!c||String(+!!r.cek)===c));
-  {const nC=U.filter(r=>r.cek).length;$('#noteU').innerHTML=U.length?`<div class="ckn"><span class="ckd"></span><b>${nC}</b> dari ${U.length} hari sudah dicek${ro?'':' · ketuk kotak di kiri untuk menandai'}</div>`:''}
+  {const nC=U.filter(r=>r.cek).length;$('#noteU').innerHTML=U.length?`<div class="ckn"><span class="ckd"></span><b>${nC}</b> dari ${U.length} hari sudah dicek${ro?'':' · ketuk kotak di kiri untuk menandai'}${bulkBtns('u',rows,f||c)}</div>`:''}
   const head=`<thead><tr><th class="ck" title="Sudah dicek">Cek</th><th>Hari</th><th>Tanggal</th>${W.map(w=>`<th class="num">${esc(w)}</th>`).join('')}<th class="num">Jumlah</th><th>Keterangan</th><th></th></tr></thead>`;
   const cols=W.length+6;
   if(!rows.length){const m=`<div class="empty">${gotU?'Belum ada upah tercatat. Tekan “+”.':'Memuat…'}</div>`;$('#tabU').innerHTML=head+`<tbody><tr><td colspan="${cols}">${m}</td></tr></tbody>`;$('#listU').innerHTML=m;return}

@@ -63,6 +63,20 @@ export default async function handler(req, res) {
 
     if (op === 'rmfiles') { await removeFiles(body.files); return res.status(200).json({ ok: true }); }
 
+    if (op === 'cekmany' && (table === 'bahan' || table === 'upah')) {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map((x) => (table === 'bahan' ? uuid(x) : date(x))).filter(Boolean).slice(0, 2000);
+      if (!ids.length) return res.status(400).json({ error: 'Tidak ada data' });
+      const col = table === 'bahan' ? 'id' : 'tanggal';
+      for (let i = 0; i < ids.length; i += 200) {
+        await sb(`/rest/v1/${table}?${col}=in.(${ids.slice(i, i + 200).join(',')})`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ cek: !!body.cek }),
+        });
+      }
+      return res.status(200).json({ ok: true, count: ids.length });
+    }
+
     if (op === 'cek' && (table === 'bahan' || table === 'upah')) {
       const id = table === 'bahan' ? uuid(body.id) : date(body.id);
       if (!id) return res.status(400).json({ error: 'ID tidak valid' });
